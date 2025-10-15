@@ -1,8 +1,9 @@
-// Main application component 
 import React from 'react';
 import './App.css';
+// 导入地图组件
+import WorldMap from './features/world-map/components/WorldMap';
 
-const App: React.FC = () => {
+function App() {
   return (
     <div className="app">
       <header className="app-header">
@@ -30,17 +31,12 @@ const App: React.FC = () => {
         </div>
         
         <div className="content">
-          <div className="map-placeholder">
-            <h2>地图区域</h2>
-            <p>这里将显示地图和场景</p>
-            <div className="mock-map">
-              🗺️ 地图加载中...
-            </div>
-          </div>
+          {/* 替换这部分：删除 map-placeholder，直接使用地图组件 */}
+          <WorldMap />
         </div>
       </main>
     </div>
   );
-};
+}
 
 export default App;
