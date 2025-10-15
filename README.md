@@ -35,7 +35,7 @@ Node.js 18+
 npm 8+
 
 第一步：克隆项目并安装依赖
-bash
+
 # 克隆项目
 git clone <repository-url>
 cd mood-map-app
@@ -43,24 +43,26 @@ cd mood-map-app
 # 安装依赖 (使用 package-lock.json 确保版本一致)
 npm ci
 第二步：启动开发环境
-bash
+
 # 启动开发模式 (同时启动 Vite 和 Electron)
 npm run dev
 如果并发启动有问题，可以分两个终端运行：
 
 终端1 - 启动 Vite 开发服务器:
 
-bash
+
 npm run vite
+或者使用 npx vite
 终端2 - 启动 Electron 应用:
 
 bash
 npm run electron
+或使用 npx vite
 第三步：访问应用
 Electron 窗口会自动弹出
 
 如果没自动弹出，检查终端1中 Vite 是否显示 http://localhost:3000/
-
+本地访问http://localhost:3000/ 观察是否出现界面
 确保 Electron 加载的是开发服务器地址
 
 ⚙️ 关键配置说明
