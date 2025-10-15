@@ -1,21 +1,34 @@
 {
   "name": "mood-map-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "一个支持多层级场景的桌面地图笔记应用",
+  "main": "src/core/electron/main.ts",
+  "type": "module",
   "scripts": {
+    "dev": "vite & electron .",
+    "build": "vite build && tsc",
+    "start": "npm run build && electron .",
+    "preview": "vite preview",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "electron",
+    "react",
+    "map",
+    "notes",
+    "desktop"
+  ],
+  "author": "你的名字",
+  "license": "MIT",
   "devDependencies": {
     "@types/leaflet": "^1.9.21",
     "@types/node": "^24.7.1",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
+    "@vitejs/plugin-react": "^5.0.4",
     "electron": "^38.2.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
