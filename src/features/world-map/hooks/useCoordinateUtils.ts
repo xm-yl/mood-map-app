@@ -17,6 +17,7 @@ export const useCoordinateUtils = () => {
 
     //计算地球上两点间的距离（过两点的大圆上的劣弧）
     const calculateDistance = (lat1: number,lng1: number,lat2: number,lng2: number): number => {
+        console.log('计算距离输入:', { lat1, lng1, lat2, lng2 });
         const R = 6371000;
         const dLat = (lat2 - lat1) * Math.PI / 180;
         const dLng = (lng2 - lng1) * Math.PI / 180;

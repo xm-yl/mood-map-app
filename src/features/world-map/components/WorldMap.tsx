@@ -24,6 +24,13 @@ function LocationView() {
 }
 
 const WorldMap: React.FC = () => {
+
+  // 添加调试输出
+  console.log('📍 GPS位置:');
+  console.log('🗺️ 手动位置:');
+  console.log('📏 计算距离:');
+  console.log('🌐 远程模式:');
+
   const [showControlPanel, setShowControlPanel] = useState(true);
   
   // 启动定位跟踪
