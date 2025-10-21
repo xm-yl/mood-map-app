@@ -1,7 +1,6 @@
 // src/features/world-map/components/LocationMarkers.tsx
 import { Marker, Popup } from 'react-leaflet';
 import { useLocationStore } from '../stores/locationStore';
-import { useCoordinateUtils } from '../hooks/useCoordinateUtils'; // 导入 Hook
 
 // 图标定义
 const locationIcon = new L.Icon({
@@ -23,16 +22,14 @@ const manualLocationIcon = new L.Icon({
 });
 
 export const LocationMarkers: React.FC = () => {
-  const { gpsLocation, manualLocation, accuracy } = useLocationStore();
-  const {calculateDistance} = useCoordinateUtils();
-    const locationDeviation = gpsLocation && manualLocation 
-    ? calculateDistance(
-        gpsLocation.latitude, gpsLocation.longitude,
-        manualLocation.latitude, manualLocation.longitude
-      )
-    : 0;
+  const { 
+    gpsLocation, 
+    manualLocation, 
+    accuracy,
+    isRemoteMode,
+    locationDeviation 
+  } = useLocationStore();
   
-  const isRemoteMode = locationDeviation > 500;
   return (
     <>
       {/* GPS位置标记（蓝色） */}
@@ -63,7 +60,7 @@ export const LocationMarkers: React.FC = () => {
             <strong>📌 手动位置</strong> <br />
             纬度: {manualLocation.latitude.toFixed(6)} <br />
             经度: {manualLocation.longitude.toFixed(6)} <br />
-            {gpsLocation && (
+            {gpsLocation && locationDeviation && (
               <div>
                 与GPS偏差: {locationDeviation.toFixed(0)} 米 <br />
                 {isRemoteMode ? '🌍 远程模式' : '📍 本地模式'}

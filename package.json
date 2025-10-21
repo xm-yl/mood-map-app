@@ -9,7 +9,9 @@
     "build": "vite build && tsc",
     "start": "npm run build && electron .",
     "preview": "vite preview",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "rebuild-sqlite": "electron-rebuild -v 38.2.2 -f -w better-sqlite3",
+    "postinstall": "electron-rebuild -v 38.2.2"
   },
   "keywords": [
     "electron",
@@ -21,18 +23,22 @@
   "author": "你的名字",
   "license": "MIT",
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/leaflet": "^1.9.21",
     "@types/node": "^24.7.1",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
     "@vitejs/plugin-react": "^5.0.4",
     "electron": "^38.2.2",
+    "electron-rebuild": "^3.2.9",
     "typescript": "^5.9.3",
     "vite": "^7.1.9"
   },
   "dependencies": {
+    "better-sqlite3": "^12.4.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.546.0",
+    "node-geolocation": "^1.15.14",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-leaflet": "^5.0.0",

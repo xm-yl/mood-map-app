@@ -9,10 +9,13 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist-react',
-    rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'public/index.html')
-      }
-    }
+    // rollupOptions: {
+    //   input: {
+    //     main: resolve(__dirname, 'public/index.html')
+    //   }
+    // }
+  },
+  optimizeDeps: {
+    exclude: ['better-sqlite3']
   }
 })

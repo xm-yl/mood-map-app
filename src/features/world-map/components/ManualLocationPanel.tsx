@@ -1,5 +1,5 @@
 // src/features/world-map/components/ManualLocationPanel.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocationStore } from '../stores/locationStore';
 import { useCoordinateUtils } from '../hooks/useCoordinateUtils';
 
@@ -14,8 +14,34 @@ export const ManualLocationPanel: React.FC = () => {
   const [lngMinutes, setLngMinutes] = useState('');
   const [lngSeconds, setLngSeconds] = useState('');
 
-  const { setManualLocation } = useLocationStore();
-  const { dmsToDecimal } = useCoordinateUtils();
+  const { setManualLocation, tempCoordinates, clearTempCoordinates } = useLocationStore();
+  const { dmsToDecimal, decimalToDms } = useCoordinateUtils();
+
+  // 新增：监听临时坐标变化，自动填充输入框
+  useEffect(() => {
+    if (tempCoordinates.latitude && tempCoordinates.longitude) {
+      const { latitude, longitude } = tempCoordinates;
+      
+      // 填充小数格式
+      setLatDecimal(latitude.toFixed(6));
+      setLngDecimal(longitude.toFixed(6));
+      
+      // 填充度分秒格式
+      const latDms = decimalToDms(latitude);
+      const lngDms = decimalToDms(longitude);
+      
+      setLatDegrees(Math.abs(latDms.degrees).toString());
+      setLatMinutes(latDms.minutes.toString());
+      setLatSeconds(latDms.seconds.toFixed(2));
+      
+      setLngDegrees(Math.abs(lngDms.degrees).toString());
+      setLngMinutes(lngDms.minutes.toString());
+      setLngSeconds(lngDms.seconds.toFixed(2));
+      
+      // 清除临时坐标，避免重复填充
+      clearTempCoordinates();
+    }
+  }, [tempCoordinates, decimalToDms, clearTempCoordinates]);
 
   const handleDecimalSubmit = () => {
     const lat = parseFloat(latDecimal);
@@ -122,54 +148,62 @@ export const ManualLocationPanel: React.FC = () => {
           <div style={{ marginBottom: '10px' }}>
             <div style={{ fontSize: '12px', marginBottom: '2px' }}>纬度 (度° 分′ 秒″):</div>
             <div style={{ display: 'flex', gap: '5px' }}>
-              <input 
-                type="number" 
-                placeholder="度"
-                value={latDegrees}
-                onChange={(e) => setLatDegrees(e.target.value)}
-                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
-              />
-              <input 
-                type="number" 
-                placeholder="分"
-                value={latMinutes}
-                onChange={(e) => setLatMinutes(e.target.value)}
-                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
-              />
-              <input 
-                type="number" 
-                placeholder="秒"
-                value={latSeconds}
-                onChange={(e) => setLatSeconds(e.target.value)}
-                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
-              />
+              <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+                <input 
+                  type="number" 
+                  placeholder="度"
+                  value={latDegrees}
+                  onChange={(e) => setLatDegrees(e.target.value)}
+                  style={{ width: '45px', padding: '5px', fontSize: '11px' }}
+                />
+                <span style={{ fontSize: '12px' }}>°</span>
+                <input 
+                  type="number" 
+                  placeholder="分"
+                  value={latMinutes}
+                  onChange={(e) => setLatMinutes(e.target.value)}
+                  style={{ width: '45px', padding: '5px', fontSize: '11px' }}
+                />
+                <span style={{ fontSize: '12px' }}>′</span>
+                <input 
+                  type="number" 
+                  placeholder="秒"
+                  value={latSeconds}
+                  onChange={(e) => setLatSeconds(e.target.value)}
+                  style={{ width: '55px', padding: '5px', fontSize: '11px' }}
+                />
+                <span style={{ fontSize: '12px' }}>″</span>
+              </div>
             </div>
           </div>
           <div style={{ marginBottom: '10px' }}>
             <div style={{ fontSize: '12px', marginBottom: '2px' }}>经度 (度° 分′ 秒″):</div>
-            <div style={{ display: 'flex', gap: '5px' }}>
-              <input 
-                type="number" 
-                placeholder="度"
-                value={lngDegrees}
-                onChange={(e) => setLngDegrees(e.target.value)}
-                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
-              />
-              <input 
-                type="number" 
-                placeholder="分"
-                value={lngMinutes}
-                onChange={(e) => setLngMinutes(e.target.value)}
-                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
-              />
-              <input 
-                type="number" 
-                placeholder="秒"
-                value={lngSeconds}
-                onChange={(e) => setLngSeconds(e.target.value)}
-                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
-              />
-            </div>
+              <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+                <input 
+                  type="number" 
+                  placeholder="度"
+                  value={latDegrees}
+                  onChange={(e) => setLatDegrees(e.target.value)}
+                  style={{ width: '45px', padding: '5px', fontSize: '11px' }}
+                />
+                <span style={{ fontSize: '12px' }}>°</span>
+                <input 
+                  type="number" 
+                  placeholder="分"
+                  value={latMinutes}
+                  onChange={(e) => setLatMinutes(e.target.value)}
+                  style={{ width: '45px', padding: '5px', fontSize: '11px' }}
+                />
+                <span style={{ fontSize: '12px' }}>′</span>
+                <input 
+                  type="number" 
+                  placeholder="秒"
+                  value={latSeconds}
+                  onChange={(e) => setLatSeconds(e.target.value)}
+                  style={{ width: '55px', padding: '5px', fontSize: '11px' }}
+                />
+                <span style={{ fontSize: '12px' }}>″</span>
+              </div>
           </div>
           <button onClick={handleDmsSubmit} style={{ width: '100%', padding: '8px', fontSize: '12px' }}>
             设置位置

@@ -1,4 +1,4 @@
-// features/world-map/pages/WorldMapPage.js
+// features/world-map/pages/WorldMapPage.jsx
 import React from 'react';
 import WorldMap from '../components/WorldMap';
 
