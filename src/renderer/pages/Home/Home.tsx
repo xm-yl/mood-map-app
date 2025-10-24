@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import WorldMap from '../../../features/world-map/components/WorldMap';
+import MoodMap from '../../../features/mood-map/components/MoodMap';
 import FunctionPanel from './FunctionPanel';
 import './Home.css'; 
 

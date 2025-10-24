@@ -33,7 +33,7 @@ const Layout: React.FC<LayoutProps> = ({
         <Header 
           searchQuery={searchQuery} 
           onSearchChange={onSearchChange}
-          onAddNote={onAddNote}
+          onAddNote={() => onTabChange('createNote')}
         />
         {children}
       </main>

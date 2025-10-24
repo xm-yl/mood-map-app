@@ -29,8 +29,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   const menuItems = [
     { id: 'discover', icon: Compass, label: '发现地点' },
     { id: 'mynotes', icon: BookOpen, label: '我的笔记' },
-    { id: 'cloud', icon: MapPin, label: '位置云盘' },
-    { id: 'device', icon: Smartphone, label: '设备连接' },
+    { id: 'moodmap', icon: MapPin, label: '心境地图' },
+    { id: 'newinfo', icon: Smartphone, label: '消息提醒' },
     { id: 'collections', icon: ShoppingBag, label: '我的收藏' },
     { id: 'settings', icon: Settings, label: '设置' }
   ];
