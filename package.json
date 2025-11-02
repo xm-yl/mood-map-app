@@ -5,6 +5,10 @@
   "main": "src/core/electron/main.ts",
   "type": "module",
   "scripts": {
+    "dev:server": "set STANDALONE_BACKEND=true && ts-node src/backend/app.ts",
+    "dev:server:electron": "electron src/backend/app.ts",
+    "dev:frontend": "vite",
+    "dev:electron": "electron .",
     "dev": "vite & electron .",
     "build": "vite build && tsc",
     "start": "npm run build && electron .",

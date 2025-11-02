@@ -1,5 +1,6 @@
 // src/features/world-map/components/LocationMarkers.tsx
 import { Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
 import { useLocationStore } from '../stores/locationStore';
 
 // 图标定义

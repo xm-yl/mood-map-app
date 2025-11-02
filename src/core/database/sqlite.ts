@@ -1,6 +1,6 @@
 // src/core/database/sqlite.ts
 import Database from 'better-sqlite3';
-import { app } from 'electron';
+//import { app } from 'electron';
 import path from 'path';
 import fs from 'fs';
 

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { Icon } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { noteApi, Note } from '../../../renderer/services/noteApi.ts'; // 导入你的 API 服务
 
-// 笔记标记图标
+// 笔记标记图标（保持不变）
 const createNoteIcon = (category: string) => {
   const colors: Record<string, string> = {
     '美食': '#ff6b6b',
@@ -15,7 +16,6 @@ const createNoteIcon = (category: string) => {
     '其他': '#54a0ff'
   };
   
-  // 使用 Unicode 转义序列避免中文和 emoji 问题
   const svgString = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
       <circle cx="16" cy="16" r="14" fill="${colors[category] || '#54a0ff'}" stroke="white" stroke-width="2"/>
@@ -23,7 +23,6 @@ const createNoteIcon = (category: string) => {
     </svg>
   `;
   
-  // 使用 encodeURIComponent 替代 btoa
   const encodedSvg = encodeURIComponent(svgString);
   
   return new Icon({
@@ -33,18 +32,6 @@ const createNoteIcon = (category: string) => {
     popupAnchor: [0, -16]
   });
 };
-
-// 笔记数据类型
-interface Note {
-  id: string;
-  title: string;
-  content: string;
-  category: string;
-  location?: string;
-  latitude: number;
-  longitude: number;
-  createdAt: string;
-}
 
 // 笔记标记组件
 const NoteMarkers: React.FC<{ notes: Note[] }> = ({ notes }) => {
@@ -81,6 +68,15 @@ const NoteMarkers: React.FC<{ notes: Note[] }> = ({ notes }) => {
                   📍 {note.location}
                 </div>
               )}
+              {/* 显示远程模式信息 */}
+              {note.isRemoteMode && (
+                <div style={{ marginTop: '6px', fontSize: '11px', color: '#f57c00' }}>
+                  🌐 远程记录
+                  {note.locationDeviation && (
+                    <span> (偏差: {(note.locationDeviation / 1000).toFixed(1)}km)</span>
+                  )}
+                </div>
+              )}
             </div>
           </Popup>
         </Marker>
@@ -109,48 +105,19 @@ const MapViewControl: React.FC<{ notes: Note[] }> = ({ notes }) => {
 const MoodMap: React.FC = () => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // 模拟从后端获取笔记数据
+  // 🔧 从真实 API 获取笔记数据
   useEffect(() => {
     const fetchNotes = async () => {
       try {
-        // TODO: 替换为实际的API调用
-        const mockNotes: Note[] = [
-          {
-            id: '1',
-            title: '校园图书馆',
-            content: '这里的自习环境很好，推荐三楼的靠窗位置...',
-            category: '学习',
-            location: '武汉大学图书馆',
-            latitude: 30.5314,
-            longitude: 114.3558,
-            createdAt: '2024-10-20T10:00:00Z'
-          },
-          {
-            id: '2', 
-            title: '咖啡厅推荐',
-            content: '拿铁味道不错，WiFi很快，适合工作学习',
-            category: '美食',
-            location: '星巴克咖啡',
-            latitude: 30.5350,
-            longitude: 114.3600,
-            createdAt: '2024-10-19T15:30:00Z'
-          },
-          {
-            id: '3',
-            title: '公园漫步',
-            content: '下午的阳光很适合散步，湖边风景很美',
-            category: '景点', 
-            location: '东湖公园',
-            latitude: 30.5400,
-            longitude: 114.3650,
-            createdAt: '2024-10-18T14:20:00Z'
-          }
-        ];
-        
-        setNotes(mockNotes);
-      } catch (error) {
-        console.error('获取笔记数据失败:', error);
+        setLoading(true);
+        setError(null);
+        const notesData = await noteApi.getAllNotes();
+        setNotes(notesData);
+      } catch (err) {
+        console.error('❌ 获取笔记数据失败:', err);
+        setError('获取地图数据失败，请检查网络连接');
       } finally {
         setLoading(false);
       }
@@ -159,6 +126,7 @@ const MoodMap: React.FC = () => {
     fetchNotes();
   }, []);
 
+  // 加载状态
   if (loading) {
     return (
       <div style={{ 
@@ -176,8 +144,58 @@ const MoodMap: React.FC = () => {
     );
   }
 
+  // 错误状态
+  if (error) {
+    return (
+      <div style={{ 
+        height: '100%', 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center',
+        background: '#f8f9fa',
+        flexDirection: 'column',
+        gap: '16px'
+      }}>
+        <div style={{ fontSize: '48px' }}>❌</div>
+        <div style={{ color: '#6c757d', marginBottom: '16px' }}>{error}</div>
+        <button 
+          onClick={() => window.location.reload()}
+          style={{
+            padding: '8px 16px',
+            background: '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer'
+          }}
+        >
+          重试
+        </button>
+      </div>
+    );
+  }
+
+  // 空状态
+  if (notes.length === 0) {
+    return (
+      <div style={{ 
+        height: '100%', 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center',
+        background: '#f8f9fa'
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '48px', marginBottom: '16px' }}>🗺️</div>
+          <div style={{ color: '#6c757d', marginBottom: '8px' }}>还没有任何笔记</div>
+          <div style={{ color: '#999', fontSize: '14px' }}>创建第一条笔记来点亮地图吧！</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ height: '100%', width: '100%', position: 'relative',background: '#f8f9fa' }}>
+    <div style={{ height: '100%', width: '100%', position: 'relative', background: '#f8f9fa' }}>
       {/* 地图标题和统计 */}
       <div style={{
         position: 'absolute',
@@ -200,10 +218,9 @@ const MoodMap: React.FC = () => {
       <MapContainer 
         center={[30.535, 114.36]} 
         zoom={13} 
-        style={{ height: 'calc(100vh - 64px)', width: '100%' }}
+        style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
       >
-        {/* 使用美观的矢量地图 */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"

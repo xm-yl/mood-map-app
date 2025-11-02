@@ -160,18 +160,15 @@ class App {
     await app.whenReady();
     
     // 新增：初始化数据库
-    console.log('🗄️ 初始化数据库...');
-    let dbInstance: any = null;
+    console.log('🗄️ Electron: 初始化数据库...');
     try {
-      // 使用正确的相对路径
-      const dbModule = await import('../database/init.ts');
-      dbInstance = dbModule.initializeDatabase();
+      const { initializeDatabase } = await import('../database/init.ts');
+      await initializeDatabase(); // 添加 await
       console.log('✅ 数据库初始化成功');
     } catch (error) {
       console.log('❌ 数据库初始化失败:', error);
       // 即使数据库失败，也继续启动应用
     }
-
     // 新增：设置 IPC 通信（在创建窗口前）
     this.setupIPC();
 

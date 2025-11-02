@@ -1,14 +1,16 @@
-import { Router, Request, Response } from 'express';
-import { NoteService } from '../services/note.service';
+import express from 'express';
+const { Router, Request, Response } = express;
+import { NoteService } from '../services/note.service.ts';
 
 const router = Router();
-const noteService = new NoteService();
+
 
 /**
  * 获取所有笔记
  * GET /api/notes
  */
 router.get('/', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
   try {
     console.log('📝 收到获取所有笔记请求');
     const notes = await noteService.getNotes();
@@ -33,13 +35,41 @@ router.get('/', async (req: Request, res: Response) => {
 /**
  * 创建新笔记
  * POST /api/notes
- * Body: { content, latitude, longitude, category, author }
+ * Body: {title, content, latitude, longitude, category }
  */
 router.post('/', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
   try {
     console.log('📝 收到创建笔记请求:', req.body);
-    
-    const { content, latitude, longitude, category, author } = req.body;
+    // 🔧 先断言为 unknown，再断言为目标类型
+    const body = req.body as unknown as {
+      title?: string;
+      content: string;
+      latitude: number;
+      longitude: number;
+      category?: string;
+      isPublic?: boolean;
+      isRemoteMode?: boolean;
+      locationDeviation?: number | null;
+      actualLatitude?: number | null;
+      actualLongitude?: number | null;
+      gridId?: string | null;
+      tags?: string[];
+    };
+    const {
+      title,
+      content, 
+      latitude, 
+      longitude, 
+      category, 
+      isPublic,
+      isRemoteMode,
+      locationDeviation,
+      actualLatitude,
+      actualLongitude,
+      gridId,
+      tags
+    } = body;
     
     // 参数验证
     if (!content || !content.trim()) {
@@ -57,11 +87,18 @@ router.post('/', async (req: Request, res: Response) => {
     }
     
     const note = await noteService.createNote({
+      title: title|| content.substring(0, 20) + '...',
       content: content.trim(),
-      latitude: parseFloat(latitude),
-      longitude: parseFloat(longitude),
+      latitude: latitude,
+      longitude: longitude,
       category: category?.trim() || '未分类',
-      author: author?.trim() || '匿名用户'
+      isPublic: isPublic ?? true,                    
+      isRemoteMode: isRemoteMode ?? false,           
+      locationDeviation: locationDeviation || null,  
+      actualLatitude: actualLatitude || null,        
+      actualLongitude: actualLongitude || null,      
+      gridId: gridId || null,                        
+      tags: tags || [],                              
     });
     
     console.log('✅ 笔记创建成功:', note);
@@ -86,6 +123,7 @@ router.post('/', async (req: Request, res: Response) => {
  * GET /api/notes/nearby?lat=30.55&lng=114.30&radius=1000
  */
 router.get('/nearby', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
   try {
     const { lat, lng, radius = 1000 } = req.query;
     
@@ -127,6 +165,7 @@ router.get('/nearby', async (req: Request, res: Response) => {
  * GET /api/notes/:id
  */
 router.get('/:id', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
   try {
     const { id } = req.params;
     console.log(`📝 请求笔记 ID: ${id}`);

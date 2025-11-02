@@ -17,6 +17,8 @@ import { migration001 } from './001_create_devices_table.ts';
 import { migration002 } from './002_create_notes_table.ts';
 import { migration003 } from './003_create_media_files_table.ts';
 import { migration004 } from './004_add_notes_remote_columns.ts';
+import { migration005 } from './005_add_category_to_notes.ts';
+import { migration006 } from './006_add_tags_to_notes.ts';
 
 // 迁移列表（按执行顺序）
 const migrations: Migration[] = [
@@ -24,6 +26,8 @@ const migrations: Migration[] = [
   { id: '002', name: 'create_notes_table', execute: migration002 },
   { id: '003', name: 'create_media_files_table', execute: migration003 },
   { id: '004', name: 'add_notes_remote_columns', execute: migration004 },
+  { id: '005', name: 'add_category_to_notes', execute: migration005},
+  { id: '006_1', name: 'add_tags_to_notes', execute: migration006},
 ];
 
 /**

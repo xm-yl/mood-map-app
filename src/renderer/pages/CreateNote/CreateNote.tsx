@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { noteApi, CreateNoteRequest } from '../../services/noteApi.ts';
+import { useLocationStore } from '../../../features/world-map/stores/locationStore.ts';
 import { 
   MapPin, 
   X, 
@@ -25,26 +27,67 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
     tags: [] as string[]
   });
 
+  const [loading, setLoading] = useState(false);
   const categories = ['美食', '景点', '学习', '工作', '生活', '娱乐', '其他'];
   const popularTags = ['推荐', '必去', '隐藏地点', '拍照圣地', '安静', 'WiFi快'];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  //从locationStore 获取坐标信息
+  const { getCurrentLocation } = useLocationStore();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.content) {
       alert('请填写标题和内容');
       return;
     }
     
-    const note = {
-      ...formData,
-      id: Date.now(),
-      createdAt: new Date().toISOString(),
-      rating: 0,
-      likes: 0
-    };
-    
-    onPublish(note);
-    onClose();
+    setLoading(true);
+
+    try {
+      //获取当前位置信息，包括坐标和远程模式等
+      const locationInfo = getCurrentLocation();
+      // 准备发送到后端的数据
+      const noteRequest: CreateNoteRequest = {
+        title: formData.title,
+        content: formData.content,
+        category: formData.category,
+        location: formData.location,
+        latitude: locationInfo.currentLocation?.latitude || 30.5533, // 暂时使用固定坐标
+        longitude: locationInfo.currentLocation?.longitude || 114.3712,
+        isPublic: formData.isPublic,
+        isRemoteMode: locationInfo.isRemoteMode,           // 添加：默认非远程模式
+        locationDeviation: locationInfo.locationDeviation,       // 添加
+        actualLatitude: locationInfo.gpsLocation?.latitude || null,          // 添加
+        actualLongitude: locationInfo.gpsLocation?.longitude || null,         // 添加
+        gridId: "s",                  // 添加
+        tags: formData.tags
+      };
+      
+      // 调用后端 API
+      const noteId = await noteApi.createNote(noteRequest);
+      
+      console.log('✅ 笔记发布成功，ID:', noteId);
+      
+      // 调用父组件的回调
+      const publishedNote = {
+        id: noteId,
+        ...formData,
+        createdAt: new Date().toISOString(),
+        latitude: 30.5533,
+        longitude: 114.3712,
+        rating: 0,
+        likes: 0
+      };
+      
+      onPublish(publishedNote);
+      onClose();
+      
+    } catch (error) {
+      console.error('❌ 发布笔记失败:', error);
+      alert('发布失败，请检查网络连接或稍后重试');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAddTag = (tag: string) => {

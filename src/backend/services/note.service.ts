@@ -6,16 +6,16 @@ export interface CreateNoteRequest {
   title: string;
   content: string;
   category: string;
-  location?: string;
+  // location?: string;
   latitude: number;
   longitude: number;
-  tags: string[];
-  isPublic: boolean;
+  tags?: string[];
+  isPublic?: boolean;
   isRemoteMode?: boolean;
-  locationDeviation?: number;
-  actualLatitude?: number;
-  actualLongitude?: number;
-  gridId?: string;
+  locationDeviation?: number | null;
+  actualLatitude?: number | null;
+  actualLongitude?: number | null;
+  gridId?: string | null;
 }
 
 // 笔记数据接口（对应数据库表结构）
@@ -24,7 +24,7 @@ export interface Note {
   title: string;
   content: string;
   category: string;
-  location?: string;
+  //location?: string;
   latitude: number;
   longitude: number;
   deviceId: string;
@@ -39,30 +39,44 @@ export interface Note {
 }
 
 export class NoteService {
-  private db: SQLiteDatabase;
+  private dbPromise: Promise<SQLiteDatabase>;
 
   constructor() {
-    this.db = getDatabase();
-    console.log('📝 NoteService 初始化完成');
+    this.dbPromise = getDatabase();
+    console.log('📝 NoteService 初始化完成(等待数据库就绪)');
+  }
+
+  private async getDb(): Promise<SQLiteDatabase> {
+    return await this.dbPromise;
   }
 
   /**
    * 创建新笔记
    */
   async createNote(noteData: CreateNoteRequest): Promise<string> {
-    const database = this.db.getInstance();
+    const database = (await this.getDb()).getInstance();
     
+    console.log('🔍 创建笔记参数:', noteData);
+    console.log('🔍 title 值:', noteData.title);
+
     // 生成笔记ID
     const noteId = 'note_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
     
-    // 获取设备ID
-    const device = database.prepare('SELECT id FROM devices LIMIT 1').get() as { id: string };
-    
+    // 获取设备ID（如果 devices 表为空，需要处理）
+    let deviceId = 'default_device';
+    try {
+      const device = database.prepare('SELECT id FROM devices LIMIT 1').get() as { id: string };
+      if (device) {
+        deviceId = device.id;
+      }
+    } catch (error) {
+      console.log('⚠️ 无法获取设备ID，使用默认值');
+    }
     const stmt = database.prepare(`
       INSERT INTO notes (
-        id, title, content, category, location, latitude, longitude, 
+        id, title, content, category, latitude, longitude, 
         device_id, is_public, is_remote_mode, location_deviation,
-        actual_latitude, actual_longitude, grid_id
+        actual_latitude, actual_longitude, grid_id,tags
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
@@ -71,16 +85,16 @@ export class NoteService {
       noteData.title,
       noteData.content,
       noteData.category,
-      noteData.location || null,
       noteData.latitude,
       noteData.longitude,
-      device.id,
+      deviceId,
       noteData.isPublic ? 1 : 0,
       noteData.isRemoteMode ? 1 : 0,
       noteData.locationDeviation || null,
       noteData.actualLatitude || null,
       noteData.actualLongitude || null,
-      noteData.gridId || null
+      noteData.gridId || null,
+      JSON.stringify(noteData.tags || []) // 将数组转为 JSON 字符串存储
     );
     
     console.log(`✅ 笔记创建成功: ${noteId}`);
@@ -91,12 +105,14 @@ export class NoteService {
    * 获取所有笔记（支持分页）
    */
   async getNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
-    const database = this.db.getInstance();
+    console.log('🔍 开始获取笔记...');
+    const database = (await this.getDb()).getInstance();
+    console.log('✅ 数据库连接成功');
     const offset = (page - 1) * pageSize;
     
     const stmt = database.prepare(`
       SELECT 
-        id, title, content, category, location, latitude, longitude,
+        id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
         actual_longitude as actualLongitude, grid_id as gridId,
@@ -123,12 +139,12 @@ export class NoteService {
    * 按分类获取笔记
    */
   async getNotesByCategory(category: string, page: number = 1, pageSize: number = 20): Promise<Note[]> {
-    const database = this.db.getInstance();
+    const database = (await this.getDb()).getInstance();
     const offset = (page - 1) * pageSize;
     
     const stmt = database.prepare(`
       SELECT 
-        id, title, content, category, location, latitude, longitude,
+        id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
         actual_longitude as actualLongitude, grid_id as gridId,
@@ -155,7 +171,7 @@ export class NoteService {
    * 获取附近的笔记（基于经纬度）
    */
   async getNearbyNotes(latitude: number, longitude: number, radiusKm: number = 10): Promise<Note[]> {
-    const database = this.db.getInstance();
+    const database = (await this.getDb()).getInstance();
     
     // 简单的经纬度范围查询（实际应该用Haversine公式）
     const latRange = 0.09 * radiusKm; // 粗略估算：1度纬度约111km
@@ -163,7 +179,7 @@ export class NoteService {
     
     const stmt = database.prepare(`
       SELECT 
-        id, title, content, category, location, latitude, longitude,
+        id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
         actual_longitude as actualLongitude, grid_id as gridId,
@@ -196,11 +212,11 @@ export class NoteService {
    * 获取近期笔记（最近7天）
    */
   async getRecentNotes(days: number = 7): Promise<Note[]> {
-    const database = this.db.getInstance();
+    const database = (await this.getDb()).getInstance();
     
     const stmt = database.prepare(`
       SELECT 
-        id, title, content, category, location, latitude, longitude,
+        id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
         actual_longitude as actualLongitude, grid_id as gridId,
@@ -226,11 +242,11 @@ export class NoteService {
    * 根据ID获取单个笔记
    */
   async getNoteById(id: string): Promise<Note | null> {
-    const database = this.db.getInstance();
+    const database = (await this.getDb()).getInstance();
     
     const stmt = database.prepare(`
       SELECT 
-        id, title, content, category, location, latitude, longitude,
+        id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
         actual_longitude as actualLongitude, grid_id as gridId,
@@ -257,7 +273,7 @@ export class NoteService {
    * 删除笔记
    */
   async deleteNote(id: string): Promise<boolean> {
-    const database = this.db.getInstance();
+    const database = (await this.getDb()).getInstance();
     
     const stmt = database.prepare('DELETE FROM notes WHERE id = ?');
     const result = stmt.run(id);
