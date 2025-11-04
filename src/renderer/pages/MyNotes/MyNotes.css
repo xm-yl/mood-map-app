@@ -211,7 +211,14 @@
 
 /* 头部信息 */
 .timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   margin-bottom: 12px;
+}
+
+.header-main {
+  flex: 1;
 }
 
 .timeline-header h3 {
@@ -225,6 +232,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .header-meta .category {
@@ -239,6 +247,69 @@
 .header-meta .date {
   color: #8e8e93;
   font-size: 0.85em;
+}
+
+/* 公开徽章 */
+.public-badge {
+  background: #d4edda;
+  color: #155724;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.75em;
+  font-weight: 500;
+  border: 1px solid #c3e6cb;
+}
+
+/* 私有徽章 */
+.private-badge {
+  background: #e2e3e5;
+  color: #383d41;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.75em;
+  font-weight: 500;
+  border: 1px solid #d6d8db;
+}
+
+/* 操作按钮 */
+.note-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: 12px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.timeline-item:hover .note-actions,
+.timeline-item.active .note-actions {
+  opacity: 1;
+}
+
+.btn-delete, .btn-publish {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.btn-delete:hover {
+  background-color: #f8d7da;
+  color: #721c24;
+  transform: scale(1.1);
+}
+
+.btn-publish:hover {
+  background-color: #d1ecf1;
+  color: #0c5460;
+  transform: scale(1.1);
 }
 
 /* 标签行 */

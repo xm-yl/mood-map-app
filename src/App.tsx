@@ -6,6 +6,7 @@ import MoodMap from './features/mood-map/components/MoodMap';
 import MyNotes from './renderer/pages/MyNotes/MyNotes';
 import Collections from './renderer/pages/Collections/Collections';
 import Settings from './renderer/pages/Settings/Settings';
+import MessagePage from './renderer/pages/Messages/MessagePage';
 import './App.css';
 
 function App() {
@@ -43,6 +44,8 @@ function App() {
         return <Collections />;
       case 'settings':
         return <Settings />;
+      case 'newinfo' :
+        return <MessagePage />;
       case 'createNote':
         return (
           <CreateNote

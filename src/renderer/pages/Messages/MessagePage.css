@@ -1,0 +1,309 @@
+/* MessagePage.css */
+.message-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 加载状态 */
+.message-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e3e3e3;
+  border-top: 4px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 头部 */
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.message-header h1 {
+  margin: 0;
+  color: #333;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.mark-all-read-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.mark-all-read-btn:hover:not(:disabled) {
+  background: #218838;
+}
+
+.mark-all-read-btn:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+}
+
+/* 筛选器 */
+.message-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 0 4px;
+}
+
+.filter-btn {
+  position: relative;
+  background: white;
+  border: 2px solid #e9ecef;
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  color: #666;
+}
+
+.filter-btn.active {
+  border-color: #007bff;
+  background: #007bff;
+  color: white;
+}
+
+.filter-btn:hover:not(.active) {
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.unread-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #dc3545;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 12px;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* 消息列表 */
+.message-list {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.empty-state span {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 消息项 */
+.message-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 20px;
+  border-bottom: 1px solid #f1f3f4;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.message-item:last-child {
+  border-bottom: none;
+}
+
+.message-item:hover {
+  background: #f8f9fa;
+}
+
+.message-item.unread {
+  background: #f0f7ff;
+}
+
+.message-item.unread:hover {
+  background: #e6f3ff;
+}
+
+/* 消息图标 */
+.message-icon {
+  font-size: 24px;
+  margin-right: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* 消息内容 */
+.message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.message-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.4;
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  background: #007bff;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.message-text {
+  margin: 0 0 12px 0;
+  color: #666;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* 消息元数据 */
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.message-meta span {
+  font-size: 12px;
+  color: #999;
+  padding: 2px 8px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.message-meta .distance {
+  background: #e7f3ff;
+  color: #007bff;
+}
+
+.message-meta .category {
+  background: #f0f9ff;
+  color: #17a2b8;
+}
+
+.message-meta .author {
+  background: #f8f9fa;
+  color: #6c757d;
+}
+
+/* 删除按钮 */
+.delete-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #999;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.delete-btn:hover {
+  background: #f8f9fa;
+  color: #dc3545;
+}
+
+/* 统计信息 */
+.message-stats {
+  text-align: center;
+  margin-top: 20px;
+  padding: 16px;
+  color: #666;
+  font-size: 14px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.message-stats .unread-count {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .message-page {
+    padding: 12px;
+  }
+  
+  .message-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  
+  .message-meta {
+    gap: 8px;
+  }
+  
+  .message-item {
+    padding: 16px;
+  }
+  
+  .message-icon {
+    font-size: 20px;
+    margin-right: 12px;
+  }
+}

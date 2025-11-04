@@ -7,7 +7,6 @@ const app = express();
 
 // 中间件
 app.use(cors());
-app.use(express.json());
 app.use(express.json()); // 解析 application/json
 app.use(express.urlencoded({ extended: true })); // 解析 applicati
 

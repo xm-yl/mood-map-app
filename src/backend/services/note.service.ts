@@ -1,5 +1,6 @@
 import { getDatabase } from '../../core/database/init.ts';
 import { SQLiteDatabase } from '../../core/database/sqlite.ts';
+//import { CloudSyncService } from './cloudSync.service.ts';
 
 // 创建笔记的请求数据接口
 export interface CreateNoteRequest {
@@ -27,6 +28,7 @@ export interface Note {
   //location?: string;
   latitude: number;
   longitude: number;
+  tags?: string[];
   deviceId: string;
   isPublic: boolean;
   isRemoteMode: boolean;
@@ -40,6 +42,7 @@ export interface Note {
 
 export class NoteService {
   private dbPromise: Promise<SQLiteDatabase>;
+
 
   constructor() {
     this.dbPromise = getDatabase();
@@ -76,7 +79,7 @@ export class NoteService {
       INSERT INTO notes (
         id, title, content, category, latitude, longitude, 
         device_id, is_public, is_remote_mode, location_deviation,
-        actual_latitude, actual_longitude, grid_id,tags
+        actual_latitude, actual_longitude, grid_id, tags
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
@@ -115,7 +118,7 @@ export class NoteService {
         id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
-        actual_longitude as actualLongitude, grid_id as gridId,
+        actual_longitude as actualLongitude, grid_id as gridId, tags, 
         created_at as createdAt, updated_at as updatedAt
       FROM notes 
       ORDER BY created_at DESC 
@@ -147,7 +150,7 @@ export class NoteService {
         id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
-        actual_longitude as actualLongitude, grid_id as gridId,
+        actual_longitude as actualLongitude, grid_id as gridId, tags, 
         created_at as createdAt, updated_at as updatedAt
       FROM notes 
       WHERE category = ?
@@ -182,7 +185,7 @@ export class NoteService {
         id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
-        actual_longitude as actualLongitude, grid_id as gridId,
+        actual_longitude as actualLongitude, grid_id as gridId, tags, 
         created_at as createdAt, updated_at as updatedAt
       FROM notes 
       WHERE latitude BETWEEN ? AND ? 
@@ -249,7 +252,7 @@ export class NoteService {
         id, title, content, category, latitude, longitude,
         device_id as deviceId, is_public as isPublic, is_remote_mode as isRemoteMode,
         location_deviation as locationDeviation, actual_latitude as actualLatitude,
-        actual_longitude as actualLongitude, grid_id as gridId,
+        actual_longitude as actualLongitude, grid_id as gridId,tags,
         created_at as createdAt, updated_at as updatedAt
       FROM notes 
       WHERE id = ?
@@ -285,4 +288,5 @@ export class NoteService {
     
     return success;
   }
+
 }

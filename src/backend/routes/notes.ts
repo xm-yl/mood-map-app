@@ -1,6 +1,7 @@
 import express from 'express';
 const { Router, Request, Response } = express;
 import { NoteService } from '../services/note.service.ts';
+import { CloudSyncService } from '../services/cloudSync.service.ts';
 
 const router = Router();
 
@@ -39,6 +40,7 @@ router.get('/', async (req: Request, res: Response) => {
  */
 router.post('/', async (req: Request, res: Response) => {
   const noteService = new NoteService();
+  const cloudSyncService = new CloudSyncService();
   try {
     console.log('📝 收到创建笔记请求:', req.body);
     // 🔧 先断言为 unknown，再断言为目标类型
@@ -86,7 +88,7 @@ router.post('/', async (req: Request, res: Response) => {
       });
     }
     
-    const note = await noteService.createNote({
+    const noteId = await noteService.createNote({
       title: title|| content.substring(0, 20) + '...',
       content: content.trim(),
       latitude: latitude,
@@ -101,11 +103,34 @@ router.post('/', async (req: Request, res: Response) => {
       tags: tags || [],                              
     });
     
-    console.log('✅ 笔记创建成功:', note);
+    console.log('✅ 笔记创建成功:', noteId);
+
+    const createdNote = await noteService.getNoteById(noteId);
+  if (!createdNote) {
+    throw new Error('笔记创建后未找到');
+  }
+
     
+    // 🔥 新增：如果是公开笔记，异步同步到云端
+    if (isPublic ?? true) {
+      console.log('🔄 开始云同步...');
+      // 异步同步，不阻塞响应
+      setTimeout(async () => {
+        try {
+          const localNote = await noteService.getNoteById(noteId);
+          if (localNote) {
+            const syncSuccess = await cloudSyncService.syncNoteToCloud(localNote);
+            console.log('☁️ 云同步结果:', syncSuccess);
+          }
+        } catch (syncError) {
+          console.error('❌ 云同步失败:', syncError);
+        }
+      }, 100);
+    }
+
     res.status(201).json({
       success: true,
-      data: note,
+      data: createdNote,
       message: '笔记创建成功'
     });
   } catch (error) {
@@ -188,6 +213,187 @@ router.get('/:id', async (req: Request, res: Response) => {
     res.status(500).json({ 
       success: false,
       error: '获取笔记详情失败'
+    });
+  }
+});
+
+/**
+ * 删除笔记
+ * DELETE /api/notes/:id
+ */
+router.delete('/:id', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
+  const cloudSyncService = new CloudSyncService();
+  try {
+    const { id } = req.params;
+    console.log(`🗑️ 删除笔记: ${id}`);
+    
+    // 先检查笔记是否存在
+    const note = await noteService.getNoteById(id);
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        error: '笔记不存在'
+      });
+    }
+    
+    // 如果是公开笔记，先从云端删除
+    if (note.isPublic) {
+      await cloudSyncService.deleteCloudNote(id);
+    }
+    
+    // 然后删除本地笔记
+    const success = await noteService.deleteNote(id);
+    
+    if (success) {
+      res.json({
+        success: true,
+        message: '笔记删除成功'
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        error: '删除笔记失败'
+      });
+    }
+  } catch (error) {
+    console.error('❌ 删除笔记失败:', error);
+    res.status(500).json({ 
+      success: false,
+      error: '删除笔记失败'
+    });
+  }
+});
+
+
+// 新增的云同步路由使用 CloudSyncService 直接操作
+router.post('/:id/sync', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
+  const cloudSyncService = new CloudSyncService(); // 直接创建实例
+  try {
+    const { id } = req.params;
+    console.log(`☁️ 同步笔记到云端: ${id}`);
+    
+    // 获取本地笔记
+    const localNote = await noteService.getNoteById(id);
+    if (!localNote) {
+      return res.status(404).json({
+        success: false,
+        error: '笔记不存在'
+      });
+    }
+    
+    // 使用 CloudSyncService 直接同步
+    const success = await cloudSyncService.syncNoteToCloud(localNote);
+    
+    if (success) {
+      res.json({
+        success: true,
+        message: '笔记同步到云端成功'
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        error: '同步到云端失败'
+      });
+    }
+  } catch (error) {
+    console.error('❌ 同步笔记失败:', error);
+    res.status(500).json({ 
+      success: false,
+      error: '同步笔记失败'
+    });
+  }
+});
+
+/**
+ * 更新笔记的公开状态
+ * PATCH /api/notes/:id/visibility
+ * Body: { isPublic: boolean }
+ */
+router.patch('/:id/visibility', async (req: Request, res: Response) => {
+  const noteService = new NoteService();
+  const cloudSyncService = new CloudSyncService();
+  
+  try {
+    const { id } = req.params;
+    const { isPublic } = req.body as { isPublic: boolean };
+    
+    console.log(`🔄 更新笔记可见性: ${id}, isPublic: ${isPublic}`);
+    
+    if (typeof isPublic !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        error: 'isPublic 参数必须为布尔值'
+      });
+    }
+    
+    // 1. 先获取当前笔记状态
+    const currentNote = await noteService.getNoteById(id);
+    if (!currentNote) {
+      return res.status(404).json({
+        success: false,
+        error: '笔记不存在'
+      });
+    }
+    
+    // 2. 更新本地数据库
+    const database = (await noteService.getDb()).getInstance();
+    const stmt = database.prepare('UPDATE notes SET is_public = ? WHERE id = ?');
+    const result = stmt.run(isPublic ? 1 : 0, id);
+    
+    if (result.changes === 0) {
+      return res.status(500).json({
+        success: false,
+        error: '更新失败'
+      });
+    }
+    
+    console.log(`✅ 本地状态更新成功: ${id} -> ${isPublic}`);
+    
+    // 3. 处理云端同步
+    if (isPublic) {
+      // 设置为公开：同步到云端
+      console.log('🔄 开始同步到云端...');
+      setTimeout(async () => {
+        try {
+          const updatedNote = await noteService.getNoteById(id);
+          if (updatedNote) {
+            const syncSuccess = await cloudSyncService.syncNoteToCloud(updatedNote);
+            console.log(`☁️ 公开笔记同步结果: ${syncSuccess ? '成功' : '失败'}`);
+          }
+        } catch (syncError) {
+          console.error('❌ 云同步失败:', syncError);
+        }
+      }, 100);
+    } else {
+      // 设置为私有：从云端删除
+      console.log('🗑️ 从云端删除笔记...');
+      setTimeout(async () => {
+        try {
+          const deleteSuccess = await cloudSyncService.deleteCloudNote(id);
+          console.log(`☁️ 私有笔记删除结果: ${deleteSuccess ? '成功' : '失败'}`);
+        } catch (deleteError) {
+          console.error('❌ 云端删除失败:', deleteError);
+        }
+      }, 100);
+    }
+    
+    res.json({
+      success: true,
+      message: isPublic ? '笔记已设为公开' : '笔记已设为私密',
+      data: {
+        id,
+        isPublic,
+        previousState: currentNote.isPublic
+      }
+    });
+    
+  } catch (error) {
+    console.error('❌ 更新笔记可见性失败:', error);
+    res.status(500).json({
+      success: false,
+      error: '更新失败'
     });
   }
 });
