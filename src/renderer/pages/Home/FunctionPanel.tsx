@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Search, MapPin, Filter, Grid, List } from 'lucide-react';
 import NotesGrid from './NotesGrid';
-import './FunctionPanel.css'
+import './FunctionPanel.css';
 
 const FunctionPanel: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -86,8 +86,10 @@ const FunctionPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* 笔记网格 */}
-      <NotesGrid viewMode={viewMode} />
+      {/* 笔记网格容器 */}
+      <div className="notes-grid-container">
+        <NotesGrid viewMode={viewMode} />
+      </div>
 
       {/* 底部信息 */}
       <div className="panel-footer">

@@ -11,7 +11,7 @@ export function migration002(db: SQLiteDatabase): void {
   // 确保设备表已存在并初始化设备ID
   initializeDevice(db);
   
-  // 创建笔记表
+  // 创建笔记表 - 使用本地时间
   database.exec(`
     CREATE TABLE IF NOT EXISTS notes (
       id TEXT PRIMARY KEY,
@@ -21,11 +21,11 @@ export function migration002(db: SQLiteDatabase): void {
       longitude REAL NOT NULL,
       device_id TEXT NOT NULL,
       is_public BOOLEAN DEFAULT 0,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      created_at DATETIME DEFAULT (datetime('now', 'localtime')),
+      updated_at DATETIME DEFAULT (datetime('now', 'localtime')),
       FOREIGN KEY (device_id) REFERENCES devices (id)
     )
   `);
   
-  console.log('✅ 笔记表创建完成');
+  console.log('✅ 笔记表创建完成 - 使用本地时间');
 }

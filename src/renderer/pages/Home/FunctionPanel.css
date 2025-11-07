@@ -1,5 +1,5 @@
 .function-panel {
-  height: 100%;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background: white;
@@ -12,6 +12,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-shrink: 0;
 }
 
 .panel-title h2 {
@@ -83,6 +84,7 @@
 .filter-section {
   padding: 16px 24px;
   border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 
 .filter-group {
@@ -158,6 +160,13 @@
   color: white;
 }
 
+/* 笔记网格容器 */
+.notes-grid-container {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
 /* 底部信息 */
 .panel-footer {
   padding: 16px 24px;
@@ -165,7 +174,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: auto;
+  flex-shrink: 0;
 }
 
 .collection-stats {

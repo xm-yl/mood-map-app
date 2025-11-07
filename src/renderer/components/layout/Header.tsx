@@ -13,7 +13,6 @@ const Header: React.FC<HeaderProps> = ({ searchQuery, onSearchChange, onAddNote 
     { id: 'home', label: '首页' },
     { id: 'nearby', label: '附近笔记' },
     { id: 'categories', label: '地点分类' },
-    { id: 'users', label: '推荐用户' },
     { id: 'activity', label: '最新动态' },
     { id: 'featured', label: '精选收藏' }
   ];

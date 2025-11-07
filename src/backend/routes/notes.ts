@@ -398,4 +398,34 @@ router.patch('/:id/visibility', async (req: Request, res: Response) => {
   }
 });
 
+// 在 notes.routes.ts 中添加
+router.get('/cloud/public', async (req: Request, res: Response) => {
+  const cloudSyncService = new CloudSyncService();
+  
+  try {
+    console.log('☁️ 获取云端公开笔记请求');
+    
+    const { page = 1, pageSize = 20 } = req.query;
+    
+    const cloudNotes = await cloudSyncService.getPublicNotes(
+      parseInt(page as string),
+      parseInt(pageSize as string)
+    );
+    
+    res.json({
+      success: true,
+      data: cloudNotes,
+      count: cloudNotes.length,
+      message: `获取到 ${cloudNotes.length} 条公开笔记`
+    });
+    
+  } catch (error) {
+    console.error('❌ 获取云端笔记失败:', error);
+    res.status(500).json({
+      success: false,
+      error: '获取云端笔记失败'
+    });
+  }
+});
+
 export default router;

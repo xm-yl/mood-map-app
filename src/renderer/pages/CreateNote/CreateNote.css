@@ -244,6 +244,35 @@
   color: #374151;
 }
 
+.add-tag-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.add-tag-btn:hover {
+  background: #0056b3;
+  transform: translateY(-1px);
+}
+
+.add-tag-btn:active {
+  transform: translateY(0);
+}
+
+.add-tag-btn:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .image-upload {
   border: 2px dashed #d1d5db;
   border-radius: 8px;

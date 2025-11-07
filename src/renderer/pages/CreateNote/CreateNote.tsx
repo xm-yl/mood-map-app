@@ -2,11 +2,9 @@ import React, { useState } from 'react';
 import { noteApi, CreateNoteRequest } from '../../services/noteApi.ts';
 import { useLocationStore } from '../../../features/world-map/stores/locationStore.ts';
 import { 
-  MapPin, 
   X, 
   Camera, 
   Tag, 
-  Map,
   Send,
   ChevronLeft
 } from 'lucide-react';
@@ -22,11 +20,11 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
     title: '',
     content: '',
     category: '',
-    location: '',
     isPublic: true,
     tags: [] as string[]
   });
 
+  const [customTag, setCustomTag] = useState('');
   const [loading, setLoading] = useState(false);
   const categories = ['美食', '景点', '学习', '工作', '生活', '娱乐', '其他'];
   const popularTags = ['推荐', '必去', '隐藏地点', '拍照圣地', '安静', 'WiFi快'];
@@ -51,15 +49,15 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
         title: formData.title,
         content: formData.content,
         category: formData.category,
-        location: formData.location,
-        latitude: locationInfo.currentLocation?.latitude || 30.5533, // 暂时使用固定坐标
+        location: '', // 移除位置输入
+        latitude: locationInfo.currentLocation?.latitude || 30.5533,
         longitude: locationInfo.currentLocation?.longitude || 114.3712,
         isPublic: formData.isPublic,
-        isRemoteMode: locationInfo.isRemoteMode,           // 添加：默认非远程模式
-        locationDeviation: locationInfo.locationDeviation,       // 添加
-        actualLatitude: locationInfo.gpsLocation?.latitude || null,          // 添加
-        actualLongitude: locationInfo.gpsLocation?.longitude || null,         // 添加
-        gridId: "s",                  // 添加
+        isRemoteMode: locationInfo.isRemoteMode,
+        locationDeviation: locationInfo.locationDeviation,
+        actualLatitude: locationInfo.gpsLocation?.latitude || null,
+        actualLongitude: locationInfo.gpsLocation?.longitude || null,
+        gridId: "s",
         tags: formData.tags
       };
       
@@ -91,11 +89,19 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
   };
 
   const handleAddTag = (tag: string) => {
-    if (!formData.tags.includes(tag)) {
+    const trimmedTag = tag.trim();
+    if (trimmedTag && !formData.tags.includes(trimmedTag)) {
       setFormData(prev => ({
         ...prev,
-        tags: [...prev.tags, tag]
+        tags: [...prev.tags, trimmedTag]
       }));
+    }
+  };
+
+  const handleAddCustomTag = () => {
+    if (customTag.trim()) {
+      handleAddTag(customTag);
+      setCustomTag('');
     }
   };
 
@@ -104,6 +110,13 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
       ...prev,
       tags: prev.tags.filter(tag => tag !== tagToRemove)
     }));
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddCustomTag();
+    }
   };
 
   return (
@@ -137,7 +150,7 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
             <div className="char-count">{formData.title.length}/50</div>
           </div>
 
-          {/* 内容 */}
+          {/* 内容 - 移除字数限制 */}
           <div className="form-group">
             <label className="form-label">内容 *</label>
             <textarea
@@ -146,9 +159,7 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
               value={formData.content}
               onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
               rows={6}
-              maxLength={500}
             />
-            <div className="char-count">{formData.content.length}/500</div>
           </div>
 
           {/* 分类 */}
@@ -169,25 +180,7 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
             </div>
           </div>
 
-          {/* 位置 */}
-          <div className="form-group">
-            <label className="form-label">位置</label>
-            <div className="location-input">
-              <MapPin size={16} className="location-icon" />
-              <input
-                type="text"
-                className="form-input"
-                placeholder="选择或输入地点位置..."
-                value={formData.location}
-                onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-              />
-              <button type="button" className="map-btn">
-                <Map size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* 标签 */}
+          {/* 标签 - 保留原有标签并增加自定义功能 */}
           <div className="form-group">
             <label className="form-label">标签</label>
             <div className="tags-section">
@@ -201,6 +194,8 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
                   </span>
                 ))}
               </div>
+              
+              {/* 热门标签 */}
               <div className="popular-tags">
                 {popularTags.map(tag => (
                   <button
@@ -212,6 +207,26 @@ const CreateNote: React.FC<CreateNoteProps> = ({ onClose, onPublish }) => {
                     {tag}
                   </button>
                 ))}
+              </div>
+              
+              {/* 自定义标签输入 */}
+              <div className="custom-tag-input">
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="输入自定义标签..."
+                  value={customTag}
+                  onChange={(e) => setCustomTag(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  maxLength={20}
+                />
+                <button 
+                  type="button" 
+                  className="add-tag-btn"
+                  onClick={handleAddCustomTag}
+                >
+                  添加
+                </button>
               </div>
             </div>
           </div>

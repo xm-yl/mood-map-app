@@ -191,35 +191,7 @@ async syncNoteToCloud(note: Note): Promise<boolean> {
   }
 },
 
-   /**
-   * 从云端获取公开笔记（不保存到本地）
-   */
-  async getCloudNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
-    try {
-      const response = await fetch(`${API_BASE}/notes/cloud/public?page=${page}&pageSize=${pageSize}`);
-      const result = await response.json();
-      return result.data || [];
-    } catch (error) {
-      console.error('获取云端笔记失败:', error);
-      return [];
-    }
-  },
 
-  /**
-   * 获取附近的云端公开笔记
-   */
-  async getNearbyCloudNotes(latitude: number, longitude: number, radiusKm: number = 10): Promise<Note[]> {
-    try {
-      const response = await fetch(
-        `${API_BASE}/notes/cloud/nearby?lat=${latitude}&lng=${longitude}&radius=${radiusKm}`
-      );
-      const result = await response.json();
-      return result.data || [];
-    } catch (error) {
-      console.error('获取附近云端笔记失败:', error);
-      return [];
-    }
-  },
 
   /**
    * 手动同步所有公开笔记到云端
@@ -270,6 +242,75 @@ async syncNoteToCloud(note: Note): Promise<boolean> {
     } catch (error) {
       console.error('更新可见性失败:', error);
       return false;
+    }
+  },
+
+async getCloudNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
+  try {
+    const response = await fetch(`${API_BASE}/notes/cloud/public?page=${page}&pageSize=${pageSize}`);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      console.log(`✅ 获取到 ${result.data?.length || 0} 条云端笔记`);
+      
+      // 转换字段名：下划线转驼峰
+      return (result.data || []).map((note: any) => ({
+        id: note.id,
+        title: note.title,
+        content: note.content,
+        category: note.category,
+        latitude: note.latitude,
+        longitude: note.longitude,
+        device_id: note.device_id,
+        isPublic: note.is_public,
+        isRemoteMode: note.is_remote_mode,
+        locationDeviation: note.location_deviation,
+        actualLatitude: note.actual_latitude,
+        actualLongitude: note.actual_longitude,
+        gridId: note.grid_id,
+        tags: note.tags ? JSON.parse(note.tags) : [],
+        author: note.author_name,
+        createdAt: note.created_at,  // 这里转换
+        updatedAt: note.updated_at   // 这里转换
+      }));
+    } else {
+      throw new Error(result.error || '获取云端笔记失败');
+    }
+  } catch (error) {
+    console.error('❌ 获取云端笔记失败:', error);
+    throw new Error('获取公开笔记失败，请检查网络连接');
+  }
+},
+
+  /**
+   * 获取附近的云端公开笔记
+   */
+  async getNearbyCloudNotes(latitude: number, longitude: number, radiusKm: number = 10): Promise<Note[]> {
+    try {
+      const response = await fetch(
+        `${API_BASE}/notes/cloud/nearby?lat=${latitude}&lng=${longitude}&radius=${radiusKm}`
+      );
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        console.log(`📍 获取到 ${result.data?.length || 0} 条附近笔记`);
+        return result.data || [];
+      } else {
+        throw new Error(result.error || '获取附近笔记失败');
+      }
+    } catch (error) {
+      console.error('❌ 获取附近云端笔记失败:', error);
+      throw new Error('获取附近笔记失败');
     }
   }
 };
