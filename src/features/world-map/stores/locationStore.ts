@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { Location, LocationState } from '../types/location';
 import { useCoordinateUtils } from '../hooks/useCoordinateUtils';
+import { NoteMarker } from '../types/location';
 
 interface LocationStore extends LocationState {
   setGpsLocation: (location: Omit<Location, 'type' | 'timestamp'>) => void;
@@ -11,19 +12,19 @@ interface LocationStore extends LocationState {
   setAccuracy: (accuracy: number | null) => void;
   clearManualLocation: () => void;
   
-  // 新增：临时坐标数据，用于自动填充输入框
+  //临时坐标数据，用于自动填充输入框
   tempCoordinates: {
     latitude: number | null;
     longitude: number | null;
   };
   
-  // 新增：设置临时坐标的方法
+  //设置临时坐标的方法
   setTempCoordinates: (coords: { latitude: number; longitude: number }) => void;
   
-  // 新增：清除临时坐标的方法
+  //清除临时坐标的方法
   clearTempCoordinates: () => void;
 
-  // 新增：获取当前位置信息的方法
+  // 获取当前位置信息的方法
   getCurrentLocation: () => {
     manualLocation: Location | null;
     gpsLocation: Location | null;
@@ -32,6 +33,10 @@ interface LocationStore extends LocationState {
     isRemoteMode: boolean;
     locationDeviation: number | null;
   };
+
+    // 新增笔记标记相关方法
+    setNoteMarker: (note: NoteMarker | null) => void;
+    clearNoteMarker: () => void;
 }
 
 // 计算远程模式和偏差的辅助函数
@@ -60,16 +65,19 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
   error: null,
   accuracy: null,
   
-  // 新增远程模式相关状态
+  // 远程模式相关状态
   isRemoteMode: false,
   locationDeviation: null,
 
-  // 新增临时坐标状态
+  // 临时坐标状态
   tempCoordinates: {
     latitude: null,
     longitude: null
   },
 
+  //笔记标记状态
+  noteMarker: null,
+  
   setGpsLocation: (location) => set((state) => {
     const gpsLocation = {
       ...location,
@@ -152,4 +160,9 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
       locationDeviation: state.locationDeviation
     };
   },
+    // 新增：设置笔记标记
+  setNoteMarker: (noteMarker) => set({ noteMarker }),
+  
+  // 新增：清除笔记标记
+  clearNoteMarker: () => set({ noteMarker: null }),
 }));

@@ -7,12 +7,15 @@ import { useLocationStore } from '../stores/locationStore';
 import { useLocationTracking } from '../hooks/useLocationTracking';
 import { LocationControlPanel } from './LocationControlPanel';
 import { LocationMarkers } from './LocationMarkers';
+import { NoteMarker } from './NoteMarker';
 import { MapClickHandler } from './MapClickHandler';
 
 // 自动移动视图到显示位置
 function LocationView() {
   const map = useMap();
   const displayLocation = useLocationStore(state => state.displayLocation);
+  const noteMarker = useLocationStore(state => state.noteMarker); 
+
   
   React.useEffect(() => {
     if (displayLocation) {
@@ -89,6 +92,9 @@ const WorldMap: React.FC = () => {
         
         {/* 位置标记 */}
         <LocationMarkers />
+
+        {/*笔记标记 */}
+        <NoteMarker />
       </MapContainer>
     </div>
   );

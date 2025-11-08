@@ -21,6 +21,7 @@ import { migration005 } from './005_add_category_to_notes.ts';
 import { migration006 } from './006_add_tags_to_notes.ts';
 import { migration007 } from './007_create_simple_favorites.ts';
 import { migration008 } from './008_add_favorite_count.ts';
+import { migration009 } from './009_create_messages_table.ts';
 
 // 迁移列表（按执行顺序）
 const migrations: Migration[] = [
@@ -32,6 +33,7 @@ const migrations: Migration[] = [
   { id: '006_1', name: 'add_tags_to_notes', execute: migration006},
   { id: '007', name: 'create_simple_favorites', execute: migration007},
   { id: '008', name: 'add_favorite_count', execute: migration008},
+  { id: '009', name: 'create_messages_table', execute: migration009},
 ];
 
 /**

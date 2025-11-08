@@ -17,10 +17,22 @@ export interface LocationState {
     // 新增：远程模式相关状态
     isRemoteMode: boolean;
     locationDeviation: number | null;
+    noteMarker: NoteMarker | null;
 }
 
 export interface CoordinateDMS {
     degrees: number;
     minutes: number;
     seconds: number;
+}
+
+export interface NoteMarker {
+  id: string;
+  latitude: number;
+  longitude: number;
+  title: string;
+  category: string;
+  content?: string;
+  tags?: string[]; 
+  createdAt?: string;
 }

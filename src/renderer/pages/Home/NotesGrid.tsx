@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Loader, Tag, Heart, ChevronDown } from 'lucide-react';
 import { noteApi, Note } from '../../services/noteApi';
+import { useLocationStore } from '../../../features/world-map/stores/locationStore';
 import './NotesGrid.css';
 
 interface NotesGridProps {
@@ -19,6 +20,28 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
   const [error, setError] = useState<string | null>(null);
   const [scrollableNotes, setScrollableNotes] = useState<Set<string>>(new Set());
   const contentRefs = useRef<{ [key: string]: HTMLParagraphElement | null }>({});
+
+    // 新增：获取设置笔记标记的方法
+  const setNoteMarker = useLocationStore(state => state.setNoteMarker);
+
+  // 新增：处理笔记卡片点击
+  const handleNoteClick = (note: NoteWithFavorite) => {
+    // 解析 tags
+    const tags = parseTags(note.tags);
+    
+    // 设置笔记标记
+    setNoteMarker({
+      id: note.id,
+      latitude: note.latitude,
+      longitude: note.longitude,
+      title: note.title,
+      category: note.category || '未分类',
+      content: note.content,
+      tags: tags
+    });
+    
+    console.log('📍 笔记点击:', note.title, '位置:', note.latitude, note.longitude);
+  };
 
   useEffect(() => {
     const fetchCloudNotes = async () => {
@@ -203,7 +226,11 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
           const isScrollable = scrollableNotes.has(note.id);
           
           return (
-            <div key={note.id} className="note-card">
+            <div 
+              key={note.id} 
+              className="note-card"
+              onClick={() => handleNoteClick(note)}
+            >
               <div className="note-header">
                 <h3 className="note-title">{note.title}</h3>
                 <div className="note-header-right">

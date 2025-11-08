@@ -1,5 +1,6 @@
 import { getDatabase } from '../../core/database/init.ts';
 import { SQLiteDatabase } from '../../core/database/sqlite.ts';
+import { getCurrentDeviceId } from '../utils/device.util.ts';
 //import { CloudSyncService } from './cloudSync.service.ts';
 
 // 创建笔记的请求数据接口
@@ -65,16 +66,17 @@ export class NoteService {
     // 生成笔记ID
     const noteId = 'note_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
     
-    // 获取设备ID（如果 devices 表为空，需要处理）
-    let deviceId = 'default_device';
-    try {
-      const device = database.prepare('SELECT id FROM devices LIMIT 1').get() as { id: string };
-      if (device) {
-        deviceId = device.id;
-      }
-    } catch (error) {
-      console.log('⚠️ 无法获取设备ID，使用默认值');
-    }
+    // 获取设备ID
+    const deviceId = await getCurrentDeviceId();
+    // let deviceId = 'default_device';
+    // try {
+    //   const device = database.prepare('SELECT id FROM devices LIMIT 1').get() as { id: string };
+    //   if (device) {
+    //     deviceId = device.id;
+    //   }
+    // } catch (error) {
+    //   console.log('⚠️ 无法获取设备ID，使用默认值');
+    // }
     const stmt = database.prepare(`
       INSERT INTO notes (
         id, title, content, category, latitude, longitude, 

@@ -47,6 +47,7 @@
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^0.546.0",
     "node-geolocation": "^1.15.14",
     "react": "^19.2.0",
