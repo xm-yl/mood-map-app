@@ -34,6 +34,7 @@ export interface Note {
   author?: string;
   createdAt: string;
   updatedAt: string;
+  favorite_count: number;
 }
 
 export const noteApi = {
@@ -276,7 +277,8 @@ async getCloudNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
         tags: note.tags ? JSON.parse(note.tags) : [],
         author: note.author_name,
         createdAt: note.created_at,  // 这里转换
-        updatedAt: note.updated_at   // 这里转换
+        updatedAt: note.updated_at,   // 这里转换
+        favorite_count: note.favorite_count || 0
       }));
     } else {
       throw new Error(result.error || '获取云端笔记失败');
@@ -313,4 +315,6 @@ async getCloudNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
       throw new Error('获取附近笔记失败');
     }
   }
+
+  
 };

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Search, MapPin, Filter, Grid, List } from 'lucide-react';
+import { MapPin, Filter, Compass, Globe, Navigation, Target } from 'lucide-react';
 import NotesGrid from './NotesGrid';
 import './FunctionPanel.css';
 
 const FunctionPanel: React.FC = () => {
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [activeCategory, setActiveCategory] = useState('全部');
   const [activeSort, setActiveSort] = useState('distance');
 
@@ -12,39 +11,66 @@ const FunctionPanel: React.FC = () => {
   const sortOptions = [
     { id: 'distance', label: '距离最近' },
     { id: 'latest', label: '最新发布' },
-    { id: 'popular', label: '最受欢迎' },
+    { id: 'favorite', label: '最多收藏' },
     { id: 'rating', label: '评分最高' }
+  ];
+
+  // 功能特色展示
+  const features = [
+    { 
+      icon: Compass, 
+      title: '探索发现', 
+      description: '发现身边的有趣地点',
+      color: '#667eea'
+    },
+    { 
+      icon: Globe, 
+      title: '全球覆盖', 
+      description: '随时随地记录分享',
+      color: '#48bb78'
+    },
+    { 
+      icon: Navigation, 
+      title: '精准定位', 
+      description: '精确定位每个故事',
+      color: '#ed8936'
+    },
+    { 
+      icon: Target, 
+      title: '个性化推荐', 
+      description: '根据兴趣智能推荐',
+      color: '#9f7aea'
+    }
   ];
 
   return (
     <div className="function-panel">
       {/* 面板头部 */}
       <div className="panel-header">
-        <div className="panel-title">
-          <h2>精选地点</h2>
-          <span className="notes-count">8个地点笔记</span>
-        </div>
-        <div className="panel-actions">
-          <div className="view-toggle">
-            <button 
-              className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-              onClick={() => setViewMode('grid')}
-              title="网格视图"
-            >
-              <Grid size={16} />
-            </button>
-            <button 
-              className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
-              onClick={() => setViewMode('list')}
-              title="列表视图"
-            >
-              <List size={16} />
-            </button>
+        <div className="panel-title-section">
+          <div className="panel-title">
+            <h2>探索地点笔记</h2>
+            <span className="notes-subtitle">记录与发现身边的美好</span>
           </div>
-          <button className="action-btn">
-            <Search size={16} />
-            <span>搜索地点...</span>
-          </button>
+          <div className="features-grid">
+            {features.map((feature, index) => {
+              const IconComponent = feature.icon;
+              return (
+                <div key={index} className="feature-card">
+                  <div 
+                    className="feature-icon"
+                    style={{ backgroundColor: feature.color }}
+                  >
+                    <IconComponent size={16} />
+                  </div>
+                  <div className="feature-content">
+                    <div className="feature-title">{feature.title}</div>
+                    <div className="feature-description">{feature.description}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -88,14 +114,17 @@ const FunctionPanel: React.FC = () => {
 
       {/* 笔记网格容器 */}
       <div className="notes-grid-container">
-        <NotesGrid viewMode={viewMode} />
+        <NotesGrid
+          categoryFilter={activeCategory}
+          sortBy={activeSort}
+        />
       </div>
 
       {/* 底部信息 */}
       <div className="panel-footer">
         <div className="collection-stats">
           <MapPin size={14} />
-          <span>已收藏 12个地点</span>
+          <span>探索更多精彩地点</span>
         </div>
         <button className="load-more-btn">
           加载更多...

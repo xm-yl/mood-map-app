@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MapPin, Loader, Tag, Heart, ChevronDown } from 'lucide-react';
 import { noteApi, Note } from '../../services/noteApi';
+import { favoriteApi } from '../../services/favoriteApi';
 import { useLocationStore } from '../../../features/world-map/stores/locationStore';
 import './NotesGrid.css';
 
 interface NotesGridProps {
-  viewMode: 'grid' | 'list';
+  categoryFilter: string;
+  sortBy: string;
 }
 
 // 扩展 Note 接口以包含收藏信息
@@ -14,17 +16,52 @@ interface NoteWithFavorite extends Note {
   favoriteCount?: number;
 }
 
-const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
+const NotesGrid: React.FC<NotesGridProps> = ({ categoryFilter, sortBy }) => {
   const [notes, setNotes] = useState<NoteWithFavorite[]>([]);
+  const [allNotes, setAllNotes] = useState<NoteWithFavorite[]>([]); // 保存所有笔记用于筛选
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [scrollableNotes, setScrollableNotes] = useState<Set<string>>(new Set());
   const contentRefs = useRef<{ [key: string]: HTMLParagraphElement | null }>({});
 
-    // 新增：获取设置笔记标记的方法
+  // 获取设置笔记标记的方法
   const setNoteMarker = useLocationStore(state => state.setNoteMarker);
 
-  // 新增：处理笔记卡片点击
+  // 使用 useMemo 来处理筛选和排序
+  const filteredAndSortedNotes = useMemo(() => {
+    let filtered = allNotes;
+
+    // 应用分类筛选
+    if (categoryFilter && categoryFilter !== '全部') {
+      filtered = filtered.filter(note => 
+        note.category?.toLowerCase() === categoryFilter.toLowerCase()
+      );
+    }
+
+    // 应用排序
+    let sorted = [...filtered];
+    switch (sortBy) {
+      case 'latest':
+        sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        break;
+      case 'oldest':
+        sorted.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        break;
+      case 'popular':
+        sorted.sort((a, b) => (b.favoriteCount || 0) - (a.favoriteCount || 0));
+        break;
+      case 'title':
+        sorted.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      default:
+        // 默认按最新排序
+        sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+
+    return sorted;
+  }, [allNotes, categoryFilter, sortBy]);
+
+  // 处理笔记卡片点击
   const handleNoteClick = (note: NoteWithFavorite) => {
     // 解析 tags
     const tags = parseTags(note.tags);
@@ -43,28 +80,40 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
     console.log('📍 笔记点击:', note.title, '位置:', note.latitude, note.longitude);
   };
 
-  useEffect(() => {
-    const fetchCloudNotes = async () => {
-      try {
-        setLoading(true);
-        const cloudNotes = await noteApi.getCloudNotes();
-        // 为每个笔记添加收藏状态（这里先模拟数据，后续连接真实API）
-        const notesWithFavorite = cloudNotes.map(note => ({
-          ...note,
-          isFavorited: false, // 默认未收藏
-          favoriteCount: Math.floor(Math.random() * 50) // 模拟收藏数量
-        }));
-        setNotes(notesWithFavorite);
-      } catch (err) {
-        console.error('❌ 获取云端笔记失败:', err);
-        setError(err instanceof Error ? err.message : '未知错误');
-      } finally {
-        setLoading(false);
-      }
-    };
+// 修改 useEffect，同时设置 notes 和 allNotes
+useEffect(() => {
+  const fetchCloudNotes = async () => {
+    try {
+      setLoading(true);
+      const cloudNotes = await noteApi.getCloudNotes();
+      
+      // 获取所有笔记ID
+      const noteIds = cloudNotes.map(note => note.id);
+      
+      // 批量获取收藏状态
+      const favoriteStatus = await favoriteApi.getBatchStatus(noteIds);
+      
+      // 合并收藏状态到笔记数据
+      const notesWithFavorite = cloudNotes.map(note => ({
+        ...note,
+        isFavorited: favoriteStatus[note.id] || false,
+        favoriteCount: note.favorite_count || 0 // 使用云端的收藏计数
+      }));
+      
+      // 同时设置 notes 和 allNotes
+      setNotes(notesWithFavorite);
+      setAllNotes(notesWithFavorite); // 这里添加这一行
+    } catch (err) {
+      console.error('❌ 获取云端笔记失败:', err);
+      setError(err instanceof Error ? err.message : '未知错误');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchCloudNotes();
-  }, []);
+  fetchCloudNotes();
+}, []);
+
 
   // 检查内容是否可滚动
   const checkIfContentScrollable = (noteId: string) => {
@@ -85,42 +134,76 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
 
   // 在内容加载后检查是否可滚动
   useEffect(() => {
-    notes.forEach(note => {
+    filteredAndSortedNotes.forEach(note => {
       setTimeout(() => checkIfContentScrollable(note.id), 100);
     });
-  }, [notes]);
+  }, [filteredAndSortedNotes]);
 
   // 处理收藏/取消收藏
-  const toggleFavorite = async (noteId: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // 防止触发卡片点击事件
-    
-    setNotes(prevNotes => 
+  // 在 NotesGrid.tsx 中修改 toggleFavorite 方法
+// 修改 toggleFavorite，同时更新 notes 和 allNotes
+const toggleFavorite = async (noteId: string, e: React.MouseEvent) => {
+  e.stopPropagation();
+  console.log('🔄 开始收藏操作，笔记ID:', noteId);
+  const currentNote = notes.find(note => note.id === noteId);
+  if (!currentNote) 
+    {
+      console.log('❌ 未找到笔记:', noteId);
+      return;
+    }
+  
+  const currentIsFavorited = currentNote.isFavorited || false;
+  const currentFavoriteCount = currentNote.favoriteCount || 0;
+  
+  // 乐观更新：同时更新 notes 和 allNotes
+  const updateNotes = (prevNotes: NoteWithFavorite[]) => 
+    prevNotes.map(note => {
+      if (note.id === noteId) {
+        const newIsFavorited = !currentIsFavorited;
+        const newFavoriteCount = newIsFavorited 
+          ? currentFavoriteCount + 1 
+          : Math.max(0, currentFavoriteCount - 1);
+        
+        return {
+          ...note,
+          isFavorited: newIsFavorited,
+          favoriteCount: newFavoriteCount
+        };
+      }
+      return note;
+    });
+  
+  setNotes(updateNotes);
+  setAllNotes(prevAllNotes => updateNotes(prevAllNotes)); // 同时更新 allNotes
+
+  // 调用后端API
+  try {
+    if (currentIsFavorited) {
+      await favoriteApi.remove(noteId);
+      console.log(`⭐ 取消收藏: ${noteId}`);
+    } else {
+      await favoriteApi.add(noteId);
+      console.log(`⭐ 添加收藏: ${noteId}`);
+    }
+  } catch (error) {
+    console.error('收藏操作失败:', error);
+    // 回滚：同时回滚 notes 和 allNotes
+    const rollbackNotes = (prevNotes: NoteWithFavorite[]) => 
       prevNotes.map(note => {
         if (note.id === noteId) {
-          const newIsFavorited = !note.isFavorited;
-          const newFavoriteCount = newIsFavorited 
-            ? (note.favoriteCount || 0) + 1 
-            : Math.max(0, (note.favoriteCount || 1) - 1);
-          
           return {
             ...note,
-            isFavorited: newIsFavorited,
-            favoriteCount: newFavoriteCount
+            isFavorited: currentIsFavorited,
+            favoriteCount: currentFavoriteCount
           };
         }
         return note;
-      })
-    );
-
-    // 这里可以调用后端的收藏API
-    try {
-      // await noteApi.toggleFavorite(noteId);
-      console.log(`⭐ ${noteId} 收藏状态已更新`);
-    } catch (error) {
-      console.error('收藏操作失败:', error);
-      // 可以在这里添加错误提示
-    }
-  };
+      });
+    
+    setNotes(rollbackNotes);
+    setAllNotes(prevAllNotes => rollbackNotes(prevAllNotes));
+  }
+};
 
   // 格式化时间显示
   const formatTime = (timestamp: string) => {
@@ -203,13 +286,17 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
     );
   }
 
-  if (notes.length === 0) {
+  if (filteredAndSortedNotes.length === 0) {
     return (
       <div className="notes-container empty">
         <div className="empty-state">
           <MapPin size={48} />
           <h3>暂无公开笔记</h3>
-          <p>附近还没有人分享公开笔记</p>
+          <p>
+            {categoryFilter && categoryFilter !== 'all' 
+              ? `在"${categoryFilter}"分类下没有找到笔记` 
+              : '附近还没有人分享公开笔记'}
+          </p>
           <p>成为第一个分享者吧！</p>
         </div>
       </div>
@@ -217,9 +304,9 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
   }
 
   return (
-    <div className={`notes-container ${viewMode}`}>
+    <div className={`notes-container`}>
       <div className="notes-scrollable">
-        {notes.map((note) => {
+        {filteredAndSortedNotes.map((note) => {
           const tags = parseTags(note.tags);
           const hasTags = tags.length > 0;
           const favoriteCount = note.favoriteCount || 0;
@@ -300,7 +387,17 @@ const NotesGrid: React.FC<NotesGridProps> = ({ viewMode }) => {
       </div>
       
       <div className="notes-stats">
-        共 {notes.length} 条公开笔记
+        共 {filteredAndSortedNotes.length} 条公开笔记
+        {categoryFilter && categoryFilter !== 'all' && (
+          <span className="filter-info"> • 分类: {categoryFilter}</span>
+        )}
+        {sortBy && sortBy !== 'latest' && (
+          <span className="sort-info"> • 排序: {
+            sortBy === 'oldest' ? '最旧' :
+            sortBy === 'popular' ? '最受欢迎' :
+            sortBy === 'title' ? '标题' : '最新'
+          }</span>
+        )}
       </div>
     </div>
   );

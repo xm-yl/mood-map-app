@@ -1,84 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Heart, MapPin, Calendar, User, Search, Filter, Grid, List, Share } from 'lucide-react';
+import { favoriteApi } from '../../services/favoriteApi';
+import { noteApi, Note } from '../../services/noteApi';
 import './Collections.css';
 
-// 模拟收藏的笔记数据
-const mockCollections = [
-  {
-    id: '1',
-    title: '绝美日落观景点',
-    content: '这里的日落景色非常壮观，金色的阳光洒在湖面上，是拍照的绝佳地点...',
-    category: '景点',
-    location: '东湖磨山',
-    author: '旅行达人',
-    collectedAt: '2024-10-20T15:30:00Z',
-    likes: 156,
-    isPublic: true,
-    images: ['sunset.jpg']
-  },
-  {
-    id: '2',
-    title: '隐藏的咖啡馆',
-    content: '这家咖啡馆藏在巷子深处，环境安静，手冲咖啡味道很正宗...',
-    category: '美食',
-    location: '武昌区',
-    author: '咖啡爱好者',
-    collectedAt: '2024-10-19T11:20:00Z',
-    likes: 89,
-    isPublic: true,
-    images: ['cafe.jpg']
-  },
-  {
-    id: '3',
-    title: '自习好去处',
-    content: '图书馆的四楼角落非常安静，插座充足，适合长时间学习...',
-    category: '学习',
-    location: '武汉大学',
-    author: '学霸同学',
-    collectedAt: '2024-10-18T09:15:00Z',
-    likes: 234,
-    isPublic: true,
-    images: ['library.jpg']
-  },
-  {
-    id: '4',
-    title: '周末徒步路线',
-    content: '这条徒步路线风景优美，难度适中，适合家庭出游...',
-    category: '生活',
-    location: '蛇山',
-    author: '户外达人',
-    collectedAt: '2024-10-17T16:45:00Z',
-    likes: 167,
-    isPublic: true,
-    images: ['hiking.jpg']
-  },
-  {
-    id: '5',
-    title: '创意工作空间',
-    content: '这个共享办公空间设计感很强，网络稳定，适合创意工作者...',
-    category: '工作',
-    location: '光谷',
-    author: '设计师',
-    collectedAt: '2024-10-16T14:20:00Z',
-    likes: 78,
-    isPublic: true,
-    images: ['workspace.jpg']
-  },
-  {
-    id: '6',
-    title: '夜市美食探索',
-    content: '夜市的烤串和特色小吃都很地道，价格实惠，烟火气十足...',
-    category: '美食',
-    location: '江汉路',
-    author: '美食侦探',
-    collectedAt: '2024-10-15T20:30:00Z',
-    likes: 312,
-    isPublic: true,
-    images: ['nightmarket.jpg']
-  }
-];
+interface CollectionNote extends Note {
+  collectedAt?: string;
+  isFavorited?: boolean;
+}
 
 const Collections: React.FC = () => {
+  const [collections, setCollections] = useState<CollectionNote[]>([]);
+  const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('全部');
@@ -86,8 +19,57 @@ const Collections: React.FC = () => {
 
   const categories = ['全部', '美食', '景点', '学习', '工作', '生活', '娱乐'];
 
+  // 加载收藏数据 - 从云端获取
+  useEffect(() => {
+    const loadCollections = async () => {
+      try {
+        setLoading(true);
+        console.log('🔄 加载收藏数据...');
+        
+        // 1. 获取收藏列表（笔记ID）
+        const favorites = await favoriteApi.getFavorites();
+        console.log('❤️ 收藏的笔记ID:', favorites);
+        
+        if (favorites.length === 0) {
+          setCollections([]);
+          return;
+        }
+
+        // 2. 从云端获取所有公开笔记
+        console.log('☁️ 从云端获取公开笔记...');
+        const allCloudNotes = await noteApi.getCloudNotes(1, 100); // 获取足够多的笔记
+        
+        // 3. 过滤出收藏的笔记
+        const favoriteNoteIds = new Set(favorites.map(f => f.note_id));
+        const collectionNotes: CollectionNote[] = [];
+        
+        for (const cloudNote of allCloudNotes) {
+          if (favoriteNoteIds.has(cloudNote.id)) {
+            // 找到对应的收藏记录
+            const favoriteRecord = favorites.find(f => f.note_id === cloudNote.id);
+            collectionNotes.push({
+              ...cloudNote,
+              collectedAt: favoriteRecord?.created_at,
+              isFavorited: true
+            });
+          }
+        }
+        
+        console.log('📚 收藏的云端笔记:', collectionNotes);
+        setCollections(collectionNotes);
+        
+      } catch (error) {
+        console.error('❌ 加载收藏数据失败:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCollections();
+  }, []);
+
   // 过滤和排序收藏
-  const filteredCollections = mockCollections
+  const filteredCollections = collections
     .filter(collection => {
       const matchesSearch = collection.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            collection.content.toLowerCase().includes(searchQuery.toLowerCase());
@@ -96,21 +78,45 @@ const Collections: React.FC = () => {
     })
     .sort((a, b) => {
       if (sortBy === 'latest') {
-        return new Date(b.collectedAt).getTime() - new Date(a.collectedAt).getTime();
+        return new Date(b.collectedAt || b.createdAt).getTime() - new Date(a.collectedAt || a.createdAt).getTime();
       } else {
-        return b.likes - a.likes;
+        return (b.favorite_count || 0) - (a.favorite_count || 0);
       }
     });
 
-  const handleRemoveCollection = (id: string) => {
-    console.log('移除收藏:', id);
-    // 实际开发中这里会调用API
+  // 取消收藏
+  const handleRemoveCollection = async (id: string) => {
+    try {
+      console.log('🗑️ 取消收藏:', id);
+      const success = await favoriteApi.remove(id);
+      
+      if (success) {
+        // 从本地状态移除
+        setCollections(prev => prev.filter(collection => collection.id !== id));
+        console.log('✅ 取消收藏成功');
+      } else {
+        console.error('❌ 取消收藏失败');
+      }
+    } catch (error) {
+      console.error('❌ 取消收藏操作失败:', error);
+    }
   };
 
-  const handleShareCollection = (collection: any) => {
+  const handleShareCollection = (collection: CollectionNote) => {
     console.log('分享收藏:', collection.title);
     // 实际开发中这里会调用分享功能
   };
+
+  if (loading) {
+    return (
+      <div className="collections-page">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>正在加载收藏...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="collections-page">
@@ -126,7 +132,7 @@ const Collections: React.FC = () => {
           </div>
           <div className="header-stats">
             <div className="stat-item">
-              <span className="stat-number">{filteredCollections.length}</span>
+              <span className="stat-number">{collections.length}</span>
               <span className="stat-label">个收藏</span>
             </div>
           </div>
@@ -169,7 +175,7 @@ const Collections: React.FC = () => {
               className="filter-select"
             >
               <option value="latest">最新收藏</option>
-              <option value="popular">最多点赞</option>
+              <option value="popular">最多收藏</option>
             </select>
           </div>
 
@@ -190,14 +196,19 @@ const Collections: React.FC = () => {
         </div>
       </div>
 
-      {/* 收藏内容 - 修改了这里 */}
+      {/* 收藏内容 */}
       <div className="collections-content">
         <div className="collections-container">
           {filteredCollections.length === 0 ? (
             <div className="empty-state">
               <Heart size={48} className="empty-icon" />
-              <h3>暂无收藏</h3>
-              <p>发现有趣的地点时，点击爱心图标收藏起来吧</p>
+              <h3>{collections.length === 0 ? '暂无收藏' : '未找到相关收藏'}</h3>
+              <p>
+                {collections.length === 0 
+                  ? '发现有趣的地点时，点击爱心图标收藏起来吧' 
+                  : '尝试调整搜索条件或筛选条件'
+                }
+              </p>
             </div>
           ) : (
             <div className={`collections-${viewMode}`}>
@@ -224,7 +235,7 @@ const Collections: React.FC = () => {
                         <Share size={16} />
                       </button>
                     </div>
-                    <div className="category-badge">{collection.category}</div>
+                    <div className="category-badge">{collection.category || '未分类'}</div>
                   </div>
 
                   {/* 内容区域 */}
@@ -239,22 +250,27 @@ const Collections: React.FC = () => {
                     <div className="collection-meta">
                       <div className="meta-item">
                         <MapPin size={14} />
-                        <span>{collection.location}</span>
+                        <span>{`${collection.latitude.toFixed(2)}, ${collection.longitude.toFixed(2)}`}</span>
                       </div>
                       <div className="meta-item">
                         <User size={14} />
-                        <span>{collection.author}</span>
+                        <span>{collection.author || '匿名用户'}</span>
                       </div>
                     </div>
 
                     <div className="collection-footer">
                       <div className="likes">
                         <Heart size={14} fill="currentColor" />
-                        <span>{collection.likes}</span>
+                        <span>{collection.favorite_count || 0}</span>
                       </div>
                       <div className="collected-date">
                         <Calendar size={14} />
-                        <span>{new Date(collection.collectedAt).toLocaleDateString()}</span>
+                        <span>
+                          {collection.collectedAt 
+                            ? new Date(collection.collectedAt).toLocaleDateString()
+                            : new Date(collection.createdAt).toLocaleDateString()
+                          }
+                        </span>
                       </div>
                     </div>
                   </div>
