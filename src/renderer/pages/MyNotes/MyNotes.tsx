@@ -8,6 +8,7 @@ import { MapView } from './MapView';
 import { LoadingStates } from './LoadingStates';
 import './MyNotes.css';
 
+// MyNotes.tsx - 简化版本
 const MyNotes: React.FC = () => {
   const [viewMode, setViewMode] = useState<'timeline' | 'map'>('timeline');
   const { 
@@ -17,7 +18,6 @@ const MyNotes: React.FC = () => {
     deleteNote, 
     toggleNoteVisibility 
   } = useNotesData();
-  const playback = usePlayback(notes);
 
   // 处理加载/错误/空状态
   if (loading || error || notes.length === 0) {
@@ -40,26 +40,21 @@ const MyNotes: React.FC = () => {
         notesCount={notes.length}
       />
 
-      <PlaybackControls 
-        {...playback}
-        totalNotes={notes.length}
-      />
-
       <div className="notes-content">
         {viewMode === 'timeline' ? (
           <TimelineView 
             notes={notes}
-            currentNoteIndex={playback.currentNoteIndex}
-            onNoteClick={playback.handleNoteClick}
-            onDeleteNote={deleteNote}  // ✅ 新增
-            onToggleNoteVisibility={toggleNoteVisibility}  // ✅ 新增
+            currentNoteIndex={-1} // 不再需要当前选中
+            onNoteClick={() => {}} // 空函数
+            onDeleteNote={deleteNote}
+            onToggleNoteVisibility={toggleNoteVisibility}
           />
         ) : (
           <MapView 
             notes={notes}
-            currentNoteIndex={playback.currentNoteIndex}
-            onNoteClick={playback.handleNoteClick}
-            currentNote={playback.currentNote}
+            currentNoteIndex={-1} // 不再需要当前选中
+            onNoteClick={() => {}} // 空函数
+            currentNote={undefined}
           />
         )}
       </div>

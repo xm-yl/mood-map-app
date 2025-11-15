@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import noteRoutes from './routes/notes.ts';
 import favoriteRoutes from './routes/favorite.routes.ts';
+import messageRoutes from './routes/message.routes.ts'
 import { initializeDatabase } from '../core/database/init.ts';
 
 const app = express();
@@ -28,6 +29,7 @@ async function startServer() {
     // 路由
     app.use('/api/notes', noteRoutes);
     app.use('/api/favorites', favoriteRoutes);
+    app.use('/api/messages', messageRoutes);
 
     // 健康检查端点
     app.get('/health', (req, res) => {

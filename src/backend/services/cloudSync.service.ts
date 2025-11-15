@@ -166,4 +166,55 @@ export class CloudSyncService {
       return false;
     }
   }
+
+   /**
+   * 根据笔记ID从云端获取单条笔记
+   */
+  async getNoteById(noteId: string): Promise<any> {
+    try {
+      console.log('☁️ 从云端获取笔记:', noteId);
+      
+      const { data, error } = await this.supabase
+        .from('public_notes')
+        .select('*')
+        .eq('id', noteId)
+        .single();
+      
+      if (error) {
+        console.error('❌ 获取云端笔记失败:', error);
+        return null;
+      }
+      
+      console.log('✅ 获取云端笔记成功');
+      return data;
+    } catch (error) {
+      console.error('❌ 获取云端笔记异常:', error);
+      return null;
+    }
+  }
+
+  /**
+   * 批量从云端获取笔记
+   */
+  async getNotesByIds(noteIds: string[]): Promise<any[]> {
+    try {
+      console.log('☁️ 批量从云端获取笔记:', noteIds);
+      
+      const { data, error } = await this.supabase
+        .from('public_notes')
+        .select('*')
+        .in('id', noteIds);
+      
+      if (error) {
+        console.error('❌ 批量获取云端笔记失败:', error);
+        return [];
+      }
+      
+      console.log(`✅ 批量获取云端笔记成功: ${data?.length || 0} 条`);
+      return data || [];
+    } catch (error) {
+      console.error('❌ 批量获取云端笔记异常:', error);
+      return [];
+    }
+  }
 }

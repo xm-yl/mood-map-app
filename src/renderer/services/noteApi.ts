@@ -215,36 +215,6 @@ async syncNoteToCloud(note: Note): Promise<boolean> {
     }
   },
 
-  /**
-   * 更新笔记的公开状态并同步到云端
-   */
-  async updateNoteVisibility(noteId: string, isPublic: boolean): Promise<boolean> {
-    try {
-      const response = await fetch(`${API_BASE}/notes/${noteId}/visibility`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ isPublic })
-      });
-      
-      if (!response.ok) return false;
-      
-      // 如果设置为公开，同步到云端
-      if (isPublic) {
-        // 需要先获取完整笔记数据
-        const note = await this.getNoteById(noteId);
-        if (note) {
-          this.syncNoteToCloud(note);
-        }
-      }
-      
-      return true;
-    } catch (error) {
-      console.error('更新可见性失败:', error);
-      return false;
-    }
-  },
 
 async getCloudNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
   try {
@@ -314,7 +284,61 @@ async getCloudNotes(page: number = 1, pageSize: number = 20): Promise<Note[]> {
       console.error('❌ 获取附近云端笔记失败:', error);
       throw new Error('获取附近笔记失败');
     }
+  },
+
+  /**
+ * 根据ID获取云端笔记
+ */
+async getCloudNoteById(noteId: string): Promise<Note | null> {
+  try {
+    console.log(`☁️ 获取云端笔记: ${noteId}`);
+    
+    const response = await fetch(`${API_BASE}/notes/cloud/${noteId}`);
+    
+    if (!response.ok) {
+      if (response.status === 404) {
+        console.log('❌ 云端笔记不存在');
+        return null;
+      }
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success && result.data) {
+      console.log('✅ 获取云端笔记成功');
+      
+      // 转换字段名：下划线转驼峰，只映射 Note 接口中存在的字段
+      const cloudNote = result.data;
+      return {
+        id: cloudNote.id,
+        title: cloudNote.title,
+        content: cloudNote.content,
+        category: cloudNote.category,
+        latitude: cloudNote.latitude,
+        longitude: cloudNote.longitude,
+        isPublic: cloudNote.is_public,
+        isRemoteMode: cloudNote.is_remote_mode,
+        locationDeviation: cloudNote.location_deviation,
+        actualLatitude: cloudNote.actual_latitude,
+        actualLongitude: cloudNote.actual_longitude,
+        gridId: cloudNote.grid_id,
+        tags: cloudNote.tags ? JSON.parse(cloudNote.tags) : [],
+        author: cloudNote.author_name,
+        createdAt: cloudNote.created_at,
+        updatedAt: cloudNote.updated_at,
+        favorite_count: cloudNote.favorite_count || 0
+      };
+    } else {
+      console.error('❌ 获取云端笔记失败:', result.error);
+      return null;
+    }
+  } catch (error) {
+    console.error('❌ 获取云端笔记异常:', error);
+    return null;
   }
+}
+
 
   
 };

@@ -428,4 +428,75 @@ router.get('/cloud/public', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * 根据ID获取云端笔记
+ * GET /api/notes/cloud/:noteId
+ */
+router.get('/cloud/:noteId', async (req: Request, res: Response) => {
+  const cloudSyncService = new CloudSyncService();
+  
+  try {
+    const { noteId } = req.params;
+    
+    console.log(`☁️ 获取云端笔记: ${noteId}`);
+    
+    const note = await cloudSyncService.getNoteById(noteId);
+    
+    if (note) {
+      res.json({
+        success: true,
+        data: note,
+        message: '获取云端笔记成功'
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: '云端笔记不存在'
+      });
+    }
+  } catch (error) {
+    console.error('❌ 获取云端笔记失败:', error);
+    res.status(500).json({ 
+      success: false,
+      error: '获取云端笔记失败'
+    });
+  }
+});
+
+/**
+ * 批量获取云端笔记
+ * POST /api/notes/cloud/batch
+ * Body: { noteIds: string[] }
+ */
+router.post('/cloud/batch', async (req: Request, res: Response) => {
+  const cloudSyncService = new CloudSyncService();
+  
+  try {
+    const { noteIds } = req.body as { noteIds: string[] };
+    
+    if (!Array.isArray(noteIds)) {
+      return res.status(400).json({
+        success: false,
+        error: '需要提供 noteIds 数组'
+      });
+    }
+    
+    console.log(`☁️ 批量获取云端笔记: ${noteIds.length} 条`);
+    
+    const notes = await cloudSyncService.getNotesByIds(noteIds);
+    
+    res.json({
+      success: true,
+      data: notes,
+      message: `成功获取 ${notes.length} 条云端笔记`
+    });
+  } catch (error) {
+    console.error('❌ 批量获取云端笔记失败:', error);
+    res.status(500).json({ 
+      success: false,
+      error: '批量获取云端笔记失败'
+    });
+  }
+});
+
 export default router;

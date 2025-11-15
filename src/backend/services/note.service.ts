@@ -68,15 +68,6 @@ export class NoteService {
     
     // 获取设备ID
     const deviceId = await getCurrentDeviceId();
-    // let deviceId = 'default_device';
-    // try {
-    //   const device = database.prepare('SELECT id FROM devices LIMIT 1').get() as { id: string };
-    //   if (device) {
-    //     deviceId = device.id;
-    //   }
-    // } catch (error) {
-    //   console.log('⚠️ 无法获取设备ID，使用默认值');
-    // }
     const stmt = database.prepare(`
       INSERT INTO notes (
         id, title, content, category, latitude, longitude, 

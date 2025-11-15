@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Filter, Compass, Globe, Navigation, Target } from 'lucide-react';
-import NotesGrid from './NotesGrid';
+import NotesGrid from './NoteGrid/NotesGrid';
 import './FunctionPanel.css';
 
 const FunctionPanel: React.FC = () => {

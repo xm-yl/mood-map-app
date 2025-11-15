@@ -23,6 +23,7 @@ import { migration007 } from './007_create_simple_favorites.ts';
 import { migration008 } from './008_add_favorite_count.ts';
 import { migration009 } from './009_create_messages_table.ts';
 import { migration010 } from './010_fix_favorites_timestamp.ts';
+import { migration011 } from './011_remove_favorites_fk.ts';
 
 // 迁移列表（按执行顺序）
 const migrations: Migration[] = [
@@ -36,6 +37,8 @@ const migrations: Migration[] = [
   { id: '008', name: 'add_favorite_count', execute: migration008},
   { id: '009', name: 'create_messages_table', execute: migration009},
   { id: '010', name: 'fix_favorites_timestamp', execute: migration010},
+  { id: '011', name: 'remove_favorites_fk.ts', execute: migration011},
+
 ];
 
 /**

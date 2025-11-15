@@ -1,9 +1,9 @@
 import React from 'react';
-import { Clock, Map } from 'lucide-react';
+import { Clock, Map, BarChart3 } from 'lucide-react';
 
 interface NotesHeaderProps {
-  viewMode: 'timeline' | 'map';
-  onViewModeChange: (mode: 'timeline' | 'map') => void;
+  viewMode: 'timeline' | 'map' | 'analytics'; // 可以添加分析视图
+  onViewModeChange: (mode: 'timeline' | 'map' | 'analytics') => void;
   notesCount: number;
 }
 
@@ -28,15 +28,23 @@ export const NotesHeader: React.FC<NotesHeaderProps> = ({
           onClick={() => onViewModeChange('timeline')}
         >
           <Clock size={16} />
-          <span>时间轴视图</span>
+          <span>时间视图</span> {/* 改为"时间视图"更准确 */}
         </button>
         <button 
           className={`view-btn ${viewMode === 'map' ? 'active' : ''}`}
           onClick={() => onViewModeChange('map')}
         >
           <Map size={16} />
-          <span>地图视图</span>
+          <span>空间视图</span> {/* 改为"空间视图"更准确 */}
         </button>
+        {/* 可选：添加分析视图 */}
+        {/* <button 
+          className={`view-btn ${viewMode === 'analytics' ? 'active' : ''}`}
+          onClick={() => onViewModeChange('analytics')}
+        >
+          <BarChart3 size={16} />
+          <span>数据分析</span>
+        </button> */}
       </div>
     </div>
   );
