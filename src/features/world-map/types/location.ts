@@ -14,7 +14,7 @@ export interface LocationState {
     error: string | null;
     accuracy: number | null;
     
-    // 新增：远程模式相关状态
+    // 远程模式相关状态
     isRemoteMode: boolean;
     locationDeviation: number | null;
     noteMarker: NoteMarker | null;

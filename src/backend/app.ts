@@ -21,7 +21,7 @@ app.use((req, res, next) => {
 // 异步启动函数
 async function startServer() {
   try {
-    // 🗄️ 统一初始化数据库（无论什么环境）
+    // 统一初始化数据库
     console.log('🗄️ 初始化数据库...');
     await initializeDatabase();
     console.log('✅ 数据库准备就绪');

@@ -10,5 +10,9 @@ export const COLORS: Record<string, string> = {
 
 export const DEFAULT_CENTER: [number, number] = [30.535, 114.36];
 export const DEFAULT_ZOOM = 13;
-export const TILE_LAYER_URL = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-export const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+
+// 天地图
+export const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.tianditu.gov.cn/">天地图</a>';
+export const TILE_LAYER_URL = 'https://t0.tianditu.gov.cn/vec_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=vec&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=4ce16f8019ee54e599d43aaac3daf6ad';
+export const ANNOTATION_LAYER_URL = 'https://t0.tianditu.gov.cn/cta_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cta&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=4ce16f8019ee54e599d43aaac3daf6ad';

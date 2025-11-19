@@ -32,7 +32,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     { id: 'moodmap', icon: MapPin, label: '心境地图' },
     { id: 'newinfo', icon: Smartphone, label: '消息提醒' },
     { id: 'collections', icon: ShoppingBag, label: '我的收藏' },
-    { id: 'settings', icon: Settings, label: '设置' }
+    // { id: 'settings', icon: Settings, label: '设置' }
   ];
 
   const friendItems = [
@@ -86,7 +86,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* 其他功能区域 */}
-        <div className="nav-section">
+        {/* <div className="nav-section">
           {!collapsed && <h3 className="nav-title">更多</h3>}
           <ul className="nav-list">
             {friendItems.map(item => {
@@ -104,11 +104,11 @@ const Sidebar: React.FC<SidebarProps> = ({
               );
             })}
           </ul>
-        </div>
+        </div> */}
       </nav>
 
       {/* 用户信息 */}
-      {!collapsed && (
+      {/* {!collapsed && (
         <div className="user-section">
           <div className="user-avatar">
             <span>用户</span>
@@ -118,7 +118,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <span className="user-status">点击登录</span>
           </div>
         </div>
-      )}
+      )} */}
     </aside>
   );
 };

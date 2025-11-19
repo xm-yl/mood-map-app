@@ -14,14 +14,20 @@ import { MapClickHandler } from './MapClickHandler';
 function LocationView() {
   const map = useMap();
   const displayLocation = useLocationStore(state => state.displayLocation);
-  const noteMarker = useLocationStore(state => state.noteMarker); 
+  const noteMarker = useLocationStore(state => state.noteMarker);
 
-  
   React.useEffect(() => {
     if (displayLocation) {
       map.setView(displayLocation, 16);
     }
   }, [displayLocation, map]);
+
+  // 监听 noteMarker 变化
+  React.useEffect(() => {
+    if (noteMarker) {
+      map.setView([noteMarker.latitude, noteMarker.longitude], 16);
+    }
+  }, [noteMarker, map]);
   
   return null;
 }
@@ -78,11 +84,10 @@ const WorldMap: React.FC = () => {
         zoom={13} 
         style={{ height: '100%', width: '100%' }}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          // url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          url = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        />
+          <TileLayer
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            attribution="&copy; Esri"
+          />
         
         {/* 自动移动视图 */}
         <LocationView />

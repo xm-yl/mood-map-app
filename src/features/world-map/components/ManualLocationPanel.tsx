@@ -17,7 +17,7 @@ export const ManualLocationPanel: React.FC = () => {
   const { setManualLocation, tempCoordinates, clearTempCoordinates } = useLocationStore();
   const { dmsToDecimal, decimalToDms } = useCoordinateUtils();
 
-  // 新增：监听临时坐标变化，自动填充输入框
+  // 监听临时坐标变化，自动填充输入框
   useEffect(() => {
     if (tempCoordinates.latitude && tempCoordinates.longitude) {
       const { latitude, longitude } = tempCoordinates;

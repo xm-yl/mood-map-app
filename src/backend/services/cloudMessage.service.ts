@@ -115,9 +115,6 @@ export class CloudMessageService {
 private deduplicateMessages(messages: any[]): any[] {
   console.log('🔍 开始去重，原始消息数量:', messages.length);
   
-  // 临时：直接返回原始数据，不进行去重
-  // return messages;
-  
   // 或者简单的去重
   const seen = new Set();
   const result = [];

@@ -65,7 +65,7 @@ export const ClusterMarkers: React.FC<ClusterMarkersProps> = ({ notes }) => {
           size = Math.min(60 + (count * 1), 80);
           color = avgColor || '#dc3545';
         }
-        
+        //创建圆形数字图标
         return window.L.divIcon({
           html: `
             <div style="
@@ -116,14 +116,18 @@ export const ClusterMarkers: React.FC<ClusterMarkersProps> = ({ notes }) => {
       return mostFrequentColor ? mostFrequentColor[0] : '#007bff';
     };
 
-    // 添加标记
+    // 为每个有效笔记创建地图标记
     validNotes.forEach(note => {
       try {
+        //创建单个地图标记
         const marker = window.L.marker([note.latitude, note.longitude], {
           icon: createNoteIcon(note.category),
           title: note.title
         });
-
+        /**
+         * 创建弹出框内容
+         * 点击标记时显示的详细信息
+         */
         const popupContent = `
           <div style="min-width: 220px; font-family: system-ui, sans-serif;">
             <h3 style="margin: 0 0 10px 0; color: #333; font-size: 16px; line-height: 1.3;">${note.title || '无标题'}</h3>
@@ -171,15 +175,19 @@ export const ClusterMarkers: React.FC<ClusterMarkersProps> = ({ notes }) => {
     map.addLayer(markerCluster);
     
     // 添加调试信息
-    console.log('📍 标记数量:', validNotes.length);
-    console.log('🎯 聚类组标记数量:', markerCluster.getLayers().length);
+    console.log('标记数量:', validNotes.length);
+    console.log('聚类组标记数量:', markerCluster.getLayers().length);
 
-    // 优化视图调整
+    /**
+     * 自动调整地图视图
+     * 让地图自动缩放至包含所有标记的最佳范围
+     */
     if (validNotes.length > 0) {
       setTimeout(() => {
         try {
           const bounds = markerCluster.getBounds();
           if (bounds && bounds.isValid()) {
+             // 使用聚类组的边界（带15%的内边距）
             map.fitBounds(bounds.pad(0.15)); // 增加padding
           } else {
             // 如果聚类边界无效，使用所有标记的边界

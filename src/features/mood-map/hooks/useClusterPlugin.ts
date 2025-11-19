@@ -1,5 +1,11 @@
 import { useState, useEffect } from 'react';
 
+/**
+ * 聚类插件加载 Hook
+ * 动态加载 Leaflet 地图聚类插件，避免影响应用初始加载速度
+ * 返回boolean - 插件是否加载完成
+ */
+
 export const useClusterPlugin = (): boolean => {
   const [loaded, setLoaded] = useState(false);
 

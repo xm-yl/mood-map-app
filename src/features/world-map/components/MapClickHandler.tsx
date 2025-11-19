@@ -8,15 +8,15 @@ export const MapClickHandler: React.FC = () => {
   useMapEvents({
     click: (e) => {
       const { lat, lng } = e.latlng;
-      console.log('🗺️ 地图点击位置:', { latitude: lat, longitude: lng });
+      console.log('地图点击位置:', { latitude: lat, longitude: lng });
       
-      // 设置手动位置（原有功能）
+      // 设置手动位置
       setManualLocation({
         latitude: lat,
         longitude: lng
       });
       
-      // 新增：同时保存到临时坐标，用于填充输入框
+      // 同时保存到临时坐标，用于填充输入框
       setTempCoordinates({
         latitude: lat,
         longitude: lng

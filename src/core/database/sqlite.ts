@@ -19,14 +19,14 @@ export class SQLiteDatabase {
 
   private getDevDataDirectory(): string {
     // 开发环境：直接使用项目根目录下的 data 文件夹
-    const projectRoot = process.cwd(); // 这指向你的项目根目录
+    const projectRoot = process.cwd(); // 这指向项目根目录
     const dataDir = path.join(projectRoot, 'data');
     
-    console.log('🔧 开发模式，项目根目录:', projectRoot);
+    console.log(' 开发模式，项目根目录:', projectRoot);
     
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
-      console.log('📁 创建数据目录:', dataDir);
+      console.log('创建数据目录:', dataDir);
     }
     
     return dataDir;

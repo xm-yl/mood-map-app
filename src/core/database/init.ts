@@ -39,7 +39,7 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
   }
   
   if (initializationPromise) {
-    console.log('⏳ 等待数据库初始化完成...');
+    console.log('等待数据库初始化完成...');
     return await initializationPromise;
   }
   

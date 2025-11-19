@@ -35,7 +35,7 @@ const Header: React.FC<HeaderProps> = ({ searchQuery, onSearchChange, onAddNote 
           <span>新建笔记</span>
         </button>
         
-        <div className="header-search">
+        {/* <div className="header-search">
           <Search size={18} className="search-icon" />
           <input 
             type="text"
@@ -44,7 +44,7 @@ const Header: React.FC<HeaderProps> = ({ searchQuery, onSearchChange, onAddNote 
             onChange={(e) => onSearchChange(e.target.value)}
             className="search-input"
           />
-        </div>
+        </div> */}
 
         <button className="header-btn icon" title="通知">
           <Bell size={18} />

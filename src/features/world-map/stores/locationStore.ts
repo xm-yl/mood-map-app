@@ -127,7 +127,7 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
     };
   }),
   
-  // 新增：设置临时坐标
+  // 设置临时坐标
   setTempCoordinates: (coords) => {
     set({ 
       tempCoordinates: { 
@@ -137,7 +137,7 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
     });
   },
   
-  // 新增：清除临时坐标
+  // 清除临时坐标
   clearTempCoordinates: () => {
     set({ 
       tempCoordinates: { 
@@ -147,7 +147,7 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
     });
   },
 
-  // 新增：获取当前位置信息
+  // 获取当前位置信息
   getCurrentLocation: () => {
     const state = get();
     
@@ -160,9 +160,9 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
       locationDeviation: state.locationDeviation
     };
   },
-    // 新增：设置笔记标记
+    // 设置笔记标记
   setNoteMarker: (noteMarker) => set({ noteMarker }),
   
-  // 新增：清除笔记标记
+  // 清除笔记标记
   clearNoteMarker: () => set({ noteMarker: null }),
 }));

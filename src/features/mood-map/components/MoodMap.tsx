@@ -14,7 +14,7 @@ import { ErrorState } from './UI/ErrorState';
 import { EmptyState } from './UI/EmptyState';
 
 // Utils
-import { DEFAULT_CENTER, DEFAULT_ZOOM, TILE_LAYER_URL, TILE_LAYER_ATTRIBUTION } from '../utils/constants';
+import { DEFAULT_CENTER, DEFAULT_ZOOM, TILE_LAYER_URL, TILE_LAYER_ATTRIBUTION, ANNOTATION_LAYER_URL} from '../utils/constants';
 
 const MoodMap: React.FC = () => {
   const { notes, loading, error } = useNotes();
@@ -48,6 +48,9 @@ const MoodMap: React.FC = () => {
           attribution={TILE_LAYER_ATTRIBUTION}
           url={TILE_LAYER_URL}
         />
+          {/* 添加文字标注图层 */}
+  <TileLayer
+    url={ANNOTATION_LAYER_URL}  />
         
         <ClusterMarkers notes={notes} />
       </MapContainer>
